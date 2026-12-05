@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Torque and Rotation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the same patient tutor; feel the turn first, then write the equation
+   IDEA: a workshop bench with a door, a wrench, a seesaw and spinning wheels
+   PICTURE: a wheel turning with three marked points, and a force at a lever arm
+   COLOUR/TYPE: same navy bench; ω blue, α coral, torque orange, lever arm teal, inertia violet, weight yellow, supports green; Lexend
+   LAYOUT: hero + roadmap, 8 gated stations, then method, practice, teaching, mastery */
+:root{color-scheme:dark;--bg:#0c1726;--bg2:#101f35;--card:#152843;--card2:#1a3152;--line:#28436b;--ink:#eaf1fb;--mute:#a7b8d0;--dim:#7a8fae;
+--teal:#2dd4bf;--sky:#60a5fa;--coral:#fb7185;--violet:#c4b5fd;--ok:#4ade80;--bad:#fda4af;--r:16px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:112px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 'Lexend',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;line-height:1.15;text-wrap:balance;font-weight:600}
+h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:10px}
+h3{font-size:21px;margin-bottom:6px}
+h4{font-size:17px;margin:14px 0 4px}
+p{margin:.45em 0}
+a{color:var(--sky)}
+b,strong{font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(36px,5vw,72px) 0;border-top:1px solid var(--line)}
+.band.alt{background:var(--bg2)}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute);max-width:70ch}
+.mute{color:var(--mute)}.small{font-size:14px}
+.tx{color:var(--teal);font-weight:600}.vx{color:var(--sky);font-weight:600}.ax{color:var(--coral);font-weight:600}.sx{color:var(--violet);font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* top bar */
+#bar{position:sticky;top:0;z-index:40;background:rgba(12,23,38,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#bar .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px max(2vw,12px)}
+#bar .brand{flex:none;font-weight:600;white-space:nowrap;font-size:15px}
+#bar .brand span{color:var(--teal)}
+#nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+#nav::-webkit-scrollbar{display:none}
+#nav a{flex:none;text-decoration:none;color:var(--mute);font-size:13.5px;padding:7px 11px;border-radius:99px;white-space:nowrap}
+#nav a:hover{color:var(--ink);background:var(--card)}
+#nav a.on{background:var(--teal);color:#06231f;font-weight:600}
+#prog{height:3px;background:linear-gradient(90deg,var(--teal),var(--sky));width:0}
+/* hero */
+.hero{padding:clamp(28px,4vw,56px) 0 clamp(30px,4vw,56px)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.kick{color:var(--teal);font-weight:500;font-size:15px}
+.hero h1{font-size:clamp(40px,6vw,68px);line-height:1.03;margin:8px 0 14px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13.5px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.heroFig{background:linear-gradient(180deg,#132a4a,#0e1d33);border:1px solid var(--line);border-radius:22px;padding:14px;position:relative}
+.heroFig svg{width:100%;height:auto;display:block}
+.roadmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:26px}
+.rm{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;text-decoration:none;color:var(--ink);display:flex;gap:10px;align-items:center}
+.rm .dot{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;font-size:12px;color:var(--dim)}
+.rm.done .dot{background:var(--ok);border-color:var(--ok);color:#052e16}
+.rm.lock{opacity:.55}
+/* cards & grids */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,2.2vw,24px)}
+.card+.card{margin-top:16px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.labg{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+@media(max-width:900px){.g2,.labg,.g3,.hero .grid{grid-template-columns:minmax(0,1fr)}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lo{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:6px;background:#0f2a2a;color:var(--teal);border:1px solid #1f5a55;margin:2px 4px 2px 0;font-variant-numeric:tabular-nums}
+.lo.enr{background:#2a1f3d;color:var(--violet);border-color:#4c3b73}
+.note{border-left:3px solid var(--sky);background:#11284a;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.note.c{border-color:var(--coral);background:#2b1830}
+.note.t{border-color:var(--teal);background:#0f2b31}
+.note.v{border-color:var(--violet);background:#221d3d}
+.big{font-size:clamp(20px,2.4vw,26px);font-weight:500}
+.eq{font-size:clamp(20px,2.6vw,28px);text-align:center;padding:12px;background:#0d1d33;border-radius:12px;border:1px solid var(--line);margin:10px 0;font-variant-numeric:tabular-nums}
+.eq sub,.eq sup{font-size:.6em}
+ul.clean{padding-left:1.1em;margin:.4em 0}ul.clean li{margin:.25em 0}
+/* controls */
+.btn{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:44px;font:inherit;font-size:15px;cursor:pointer}
+.btn:hover{border-color:var(--sky)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#05231f;font-weight:600}
+.btn.on{background:var(--sky);border-color:var(--sky);color:#04203f;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;margin:6px 0}
+.ctl label{font-size:14.5px}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--teal);height:28px}
+input[type=number],input[type=text],select,textarea{font:inherit;font-size:16px;background:#0d1d33;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px}
+textarea{width:100%;min-height:90px;resize:vertical}
+.fig{position:relative;min-height:170px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.tall{min-height:240px}.fig.track{min-height:192px}.fig.street{min-height:190px}.fig.short{min-height:150px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-top:10px}
+.ro{background:#0d1d33;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.ro span{display:block;font-size:12.5px;color:var(--mute)}
+.ro b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:500}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+/* stations */
+.station{position:relative;margin-top:28px}
+.sthead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:8px}
+.sthead .tag{font-size:14px;color:var(--teal);font-weight:500}
+.sthead .done{font-size:13.5px;color:var(--ok);display:none}
+.station.complete .sthead .done{display:inline}
+.station .lockmsg{display:none}
+.station.locked .sbody{filter:blur(4px);opacity:.3;pointer-events:none;user-select:none;max-height:420px;overflow:hidden}
+.station.locked .lockmsg{display:flex;position:absolute;inset:60px 0 auto 0;margin:auto;max-width:520px;flex-direction:column;align-items:center;gap:10px;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:22px;z-index:2}
+/* quiz */
+.qbox{background:#0f2038;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.qbox .qh{font-size:13.5px;color:var(--teal);font-weight:500;margin-bottom:4px}
+.qbox .q{font-size:17px;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{appearance:none;text-align:left;font:inherit;font-size:15.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px;min-height:44px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--sky)}
+.opt.right{border-color:var(--ok);background:#12321f}
+.opt.wrong{border-color:var(--bad);background:#3a1823}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;font-size:15.5px}
+.fb .y{color:var(--ok);font-weight:600}.fb .n{color:var(--bad);font-weight:600}
+.why{margin-top:8px;font-size:14.5px}
+.why li{margin:.3em 0}
+.qfig{background:#0b1a2e;border-radius:10px;border:1px solid var(--line);margin:6px 0 10px;max-width:420px}
+.qfig svg{width:100%;height:auto;display:block}
+.numrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.numrow input{width:9em}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:10px 0}
+details>summary{cursor:pointer;padding:13px 0;font-weight:500;list-style:none;min-height:44px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'+';display:inline-block;width:1.2em;color:var(--teal);font-weight:600}
+details[open]>summary::before{content:'–'}
+details[open]{padding-bottom:12px}
+.steps .st{display:none;border-left:2px solid var(--line);padding:6px 0 6px 14px;margin:6px 0}
+.steps .st.show{display:block}
+.steps .st b.k{color:var(--teal)}
+.myth .lab{font-size:13px;color:var(--mute);margin-top:8px}
+.score{font-size:clamp(30px,4vw,44px);font-weight:600;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#0d1d33;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--teal)}
+.cat{display:grid;grid-template-columns:11em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:7px 0;font-size:14.5px}
+@media(max-width:600px){.ctl{grid-template-columns:6.2em minmax(0,1fr) 4.6em}.cat{grid-template-columns:8em minmax(0,1fr) 3.4em}#bar .brand{display:none}body{font-size:16px}}
+footer{padding:36px 0 60px;color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.shake{animation:shake .25s 2}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+.rw{color:#60a5fa;font-weight:600}.ra{color:#fb7185;font-weight:600}.rt{color:#fb923c;font-weight:600}.rl{color:#2dd4bf;font-weight:600}.ri{color:#c4b5fd;font-weight:600}.rg{color:#facc15;font-weight:600}.rn{color:#4ade80;font-weight:600}
+.fig.mid{min-height:260px}.fig.big{min-height:320px}
+.labg{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+@media(max-width:900px){.labg{grid-template-columns:minmax(0,1fr)}}
+.ana td:first-child,.ana td:nth-child(3){font-weight:600}
+</style>
+</head>
+<body>
+<header id="bar">
+  <div class="in">
+    <div class="brand">AP Physics 1 · <span>Rotation Lab</span></div>
+    <nav id="nav" aria-label="Lesson sections">
+      <a href="#start">Objectives</a><a href="#hook">Real life</a><a href="#s1">1 Angle</a><a href="#s2">2 Spin</a><a href="#s3">3 Linear link</a><a href="#s4">4 Torque</a><a href="#s5">5 Inertia</a><a href="#s6">6 Seesaw</a><a href="#s7">7 Static</a><a href="#s8">8 τ = Iα</a><a href="#method">Method</a><a href="#examples">Worked examples</a><a href="#myths">Misconceptions</a><a href="#practice">Practice</a><a href="#challenge">AP challenge</a><a href="#teacher">Teacher's corner</a><a href="#mastery">Mastery check</a>
+    </nav>
+  </div>
+  <div id="prog"></div>
+</header>
+
+<section class="hero" id="start">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <div class="kick">AP Physics 1 · Unit 5 · Torque and Rotational Dynamics</div>
+        <h1>Turning, not just moving</h1>
+        <p class="lead">Until now every object was a dot. Real objects spin, swing, tip and balance. Good news: rotation follows exactly the same rules you already know. Angle plays the role of position, torque the role of force, and rotational inertia the role of mass.</p>
+        <div class="legend" aria-label="Colour code">
+          <span class="chip"><i style="background:#60a5fa"></i><span>angular velocity ω</span></span>
+          <span class="chip"><i style="background:#fb7185"></i><span>angular acceleration α</span></span>
+          <span class="chip"><i style="background:#fb923c"></i><span>torque τ</span></span>
+          <span class="chip"><i style="background:#2dd4bf"></i><span>lever arm r⊥</span></span>
+          <span class="chip"><i style="background:#c4b5fd"></i><span>rotational inertia I</span></span>
+          <span class="chip"><i style="background:#facc15"></i><span>weight</span></span>
+          <span class="chip"><i style="background:#4ade80"></i><span>support force</span></span>
+        </div>
+      </div>
+      <div class="heroFig"><svg id="heroSvg" viewBox="0 0 560 280" role="img" aria-label="A spinning wheel: three points turn through the same angle but travel different distances"></svg></div>
+    </div>
+    <div class="g3" style="margin-top:34px">
+      <div class="card"><h3>Understand</h3><ul class="clean small">
+        <li>Why every point on a rigid object has the same angle, ω and α, but not the same speed</li>
+        <li>Why the same force can turn things very differently</li>
+        <li>Why mass far from the axis is harder to spin</li></ul>
+        <span class="lo">5.1.A</span><span class="lo">5.2.A</span><span class="lo">5.4.A</span></div>
+      <div class="card"><h3>Explain</h3><ul class="clean small">
+        <li>Torque using lever arms and force diagrams</li>
+        <li>Rotational equilibrium vs translational equilibrium</li>
+        <li>How linear and rotational analyses fit together</li></ul>
+        <span class="lo">5.3.A</span><span class="lo">5.3.B</span><span class="lo">5.5.A</span></div>
+      <div class="card"><h3>Calculate</h3><ul class="clean small">
+        <li>Angular kinematics with constant α; s = rθ, v = rω, a<sub>t</sub> = rα</li>
+        <li>Torque τ = rF sin θ; I = Σmr²; parallel-axis theorem</li>
+        <li>Static equilibrium (Στ = 0, ΣF = 0) and τ<sub>net</sub> = Iα</li></ul>
+        <span class="lo">5.1.A.4</span><span class="lo">5.4.B</span><span class="lo">5.6.A</span></div>
+    </div>
+    <p class="small mute" style="margin-top:12px">Teal tags are learning objective / essential knowledge codes from the AP Physics 1 Course and Exam Description (Fall 2026). <span class="lo enr">Enrichment</span> marks extras. Unit 5 is 10–15% of the multiple-choice section (about 15–20 class periods). AP Physics 1 uses the size of torque and the words clockwise / counterclockwise; the vector direction of torque is not required.</p>
+    <h3 style="margin-top:28px">Your route through Unit 5</h3>
+    <p class="small mute">Each station ends with a checkpoint that unlocks the next one. Progress is saved in this browser.</p>
+    <div class="roadmap" id="roadmap"></div>
+  </div>
+</section>
+
+<section class="band alt" id="hook">
+  <div class="wrap">
+    <div class="kick">Physics in real life</div>
+    <h2>Why is the door handle never next to the hinges?</h2>
+    <div class="g2">
+      <div>
+        <p>Try it tonight: push a door open with one finger at the handle. Easy. Now push with the same finger a few centimetres from the hinges. The door hardly moves, though you push just as hard.</p>
+        <p>The force is the same. What changes is <b>where</b> you push and <b>which way</b>. That "turning effect" is called <b>torque</b>, and it is why spanners have long handles, why a seesaw lets a child lift an adult, and why your biceps must pull with about ten times the weight of what your hand holds.</p>
+        <p>A tightrope walker carries a long, heavy pole for a related reason: spreading mass far from the axis makes it much harder to start rotating. That idea is <b>rotational inertia</b>.</p>
+      </div>
+      <div class="card">
+        <h3>Make a prediction first</h3>
+        <p>You push a door with the same size force in three ways. Which makes it start turning fastest?</p>
+        <div class="row" id="hookPoll" style="flex-direction:column;align-items:stretch">
+          <button class="btn" data-p="a">At the handle, perpendicular to the door</button>
+          <button class="btn" data-p="b">At the middle, perpendicular to the door</button>
+          <button class="btn" data-p="c">At the handle, pushing along the door toward the hinges</button>
+        </div>
+        <p class="small mute" id="hookOut" aria-live="polite">Pick one. Station 4 lets you test all three.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="stations">
+<div class="wrap">
+  <div class="kick">Concept exploration</div>
+  <h2>Eight stations, one idea at a time</h2>
+  <p class="lead">Stations 1–3 describe rotation (no forces yet). Stations 4–5 explain what makes things start turning. Stations 6–8 put it to work in balance problems and rotational dynamics.</p>
+  <p class="small">A <b>rigid system</b> keeps its shape while different points move in different directions, so we can no longer treat it as one dot. We describe it by how it turns about an axis. <span class="lo">5.1.A.1.i</span></p>
+
+  <article class="station" id="s1" data-st="1">
+    <div class="sthead"><span class="tag">Station 1</span><h3>Angular position: measuring a turn in radians</h3><span class="done">✓ complete</span></div>
+    <div class="lockmsg"><b>Station locked</b><span class="mute small">Finish the checkpoint in the station above first.</span><button class="btn unlock">Unlock anyway</button></div>
+    <div class="sbody">
+    <div class="g2">
+      <div>
+        <p>Turn a wheel. Every point on it turns through the <b>same angle</b>, but points far from the axis travel a <b>longer path</b>. So we describe the whole wheel with one number: its <b>angular displacement</b> Δθ. <span class="lo">5.1.A.1</span></p>
+        <div class="eq">Δθ = s / r &nbsp;(radians)</div>
+        <p><b>The radian</b> is the natural angle unit. 1 radian is the angle where the arc length equals the radius. One full turn: the arc is the circumference 2πr, so 1 rev = 2π rad ≈ 6.28 rad = 360°. A radian is about 57°.</p>
+        <ul class="clean small">
+          <li>Convention: <b>counterclockwise (CCW) positive</b>, clockwise (CW) negative. You may choose otherwise, but stay consistent. <span class="lo">5.1.A.1.ii</span></li>
+          <li>Radians are a ratio (metres ÷ metres), so they have no real unit. That is why s = rθ works only in radians.</li>
+          <li>When rotation does not matter (Earth spinning while it orbits the Sun), we can still treat a body as a single object. <span class="lo">5.1.A.1.iii</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="fig big"><svg id="aSvg" role="img" aria-label="Wheel with three marked points and the arcs they trace"></svg></div>
+        <div class="ctl"><label for="aT">Turn θ</label><input type="range" id="aT" min="-360" max="720" step="5" value="90"><output id="aTo"></output></div>
+        <label class="small"><input type="checkbox" id="aRad"> show a 1-radian wedge</label>
+        <div class="scroll"><table class="small" id="aTab" style="margin-top:8px"></table></div>
+      </div>
+    </div>
+    <div class="qbox" id="cp1"></div>
+    </div>
+  </article>
+
+  <article class="station" id="s2" data-st="2">
+    <div class="sthead"><span class="tag">Station 2</span><h3>Angular velocity and angular acceleration</h3><span class="done">✓ complete</span></div>
+    <div class="lockmsg"><b>Station locked</b><span class="mute small">Finish the checkpoint in the station above first.</span><button class="btn unlock">Unlock anyway</button></div>
+    <div class="sbody">
+    <div class="g2">
+      <div>
+        <p>Everything from Unit 1 returns with new names: <span class="lo">5.1.A.2–4</span></p>
+        <div class="eq small"><span class="rw">ω</span> = Δθ/Δt &nbsp; (rad/s) &nbsp;&nbsp;&nbsp; <span class="ra">α</span> = Δω/Δt &nbsp; (rad/s²)</div>
+        <div class="scroll"><table class="small ana">
+          <thead><tr><th>Linear (Unit 1)</th><th></th><th>Rotational (Unit 5)</th></tr></thead>
+          <tbody>
+            <tr><td>v = v₀ + at</td><td>→</td><td>ω = ω₀ + αt</td></tr>
+            <tr><td>x = x₀ + v₀t + ½at²</td><td>→</td><td>θ = θ₀ + ω₀t + ½αt²</td></tr>
+            <tr><td>v² = v₀² + 2a(x − x₀)</td><td>→</td><td>ω² = ω₀² + 2α(θ − θ₀)</td></tr>
+          </tbody></table></div>
+        <ul class="clean small">
+          <li>Signs work the same way: if ω and α have the same sign, the spin speeds up; opposite signs, it slows down.</li>
+          <li>Graphs too: slope of θ–t is ω, slope of ω–t is α, area under ω–t is Δθ. <span class="lo">5.1.A.4.ii</span></li>
+          <li>Useful conversion: rpm (revolutions per minute) × 2π/60 = rad/s. A 33⅓ rpm record turns at about 3.5 rad/s.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="fig mid"><svg id="wSvg" role="img" aria-label="Spinning wheel"></svg></div>
+        <div class="ctl"><label for="wW0">ω₀</label><input type="range" id="wW0" min="-4" max="4" step="0.5" value="3"><output id="wW0o"></output></div>
+        <div class="ctl"><label for="wA">α</label><input type="range" id="wA" min="-2" max="2" step="0.25" value="-1"><output id="wAo"></output></div>
+        <div class="row"><button class="btn pri" id="wGo">▶ Spin for 6 s</button><button class="btn" id="wReset">↺ Reset</button></div>
+        <div class="readout"><div class="ro"><span>t</span><b id="wT"></b></div><div class="ro"><span>θ</span><b id="wTh"></b></div><div class="ro"><span>ω</span><b class="rw" id="wW"></b></div><div class="ro"><span>α</span><b class="ra" id="wAa"></b></div></div>
+        <div class="g2" style="gap:8px;margin-top:8px"><div class="fig"><svg id="wGt" role="img" aria-label="Angle versus time"></svg></div><div class="fig"><svg id="wGw" role="img" aria-label="Angular velocity versus time"></svg></div></div>
+        <p class="small" id="wOut"></p>
+      </div>
+    </div>
+    <div class="qbox" id="cp2"></div>
+    </div>
+  </article>
+
+  <article class="station" id="s3" data-st="3">
+    <div class="sthead"><span class="tag">Station 3</span><h3>Connecting linear and rotational motion</h3><span class="done">✓ complete</span></div>
+    <div class="lockmsg"><b>Station locked</b><span class="mute small">Finish the checkpoint in the station above first.</span><button class="btn unlock">Unlock anyway</button></div>
+    <div class="sbody">
+    <div class="g2">
+      <div>
+        <p>A point at distance r from the axis of a rigid object: <span class="lo">5.2.A.1–2</span></p>
+        <div class="eq small">s = rθ &nbsp;&nbsp; v = rω &nbsp;&nbsp; a<sub>t</sub> = rα</div>
+        <p>On a merry-go-round, every rider completes a turn in the same time: <b>same ω, same α</b>. <span class="lo">5.2.A.3</span> But the rider at the edge covers a bigger circle in that time, so she moves faster: v grows in proportion to r.</p>
+        <ul class="clean small">
+          <li>v is the <b>tangential</b> speed, along the circle. a<sub>t</sub> = rα is the tangential acceleration: how fast that speed changes.</li>
+          <li>Each rider also has a centripetal acceleration v²/r = ω²r toward the centre (Unit 2). It exists even when ω is constant.</li>
+          <li>A rope unwinding from a spool, or a belt on a pulley, moves at v = Rω: the rim speed. That is the link we will use in Station 8.</li>
+        </ul>
+        <div class="note c">These formulas need ω in rad/s and θ in radians. Using degrees or rpm gives nonsense.</div>
+      </div>
+      <div class="card">
+        <p class="small mute" style="margin-top:0">Top view of a merry-go-round with three riders.</p>
+        <div class="fig big"><svg id="mgSvg" role="img" aria-label="Merry-go-round with riders at different radii and their velocity arrows"></svg></div>
+        <div class="ctl"><label for="mgW">ω</label><input type="range" id="mgW" min="0" max="2" step="0.1" value="0.8"><output id="mgWo"></output></div>
+        <div class="scroll"><table class="small" id="mgTab"></table></div>
+      </div>
+    </div>
+    <div class="qbox" id="cp3"></div>
+    </div>
+  </article>
+
+  <article class="station" id="s4" data-st="4">
+    <div class="sthead"><span class="tag">Station 4</span><h3>Torque: the turning effect of a force</h3><span class="done">✓ complete</span></div>
+    <div class="lockmsg"><b>Station locked</b><span class="mute small">Finish the checkpoint in the station above first.</span><button class="btn unlock">Unlock anyway</button></div>
+    <div class="sbody">
+    <div class="g2">
+      <div>
+        <p>First, feel it. Three things decide how well a force turns an object:</p>
+        <ol class="small"><li><b>How big</b> the force is.</li><li><b>How far</b> from the axis it is applied.</li><li><b>Which way</b> it points: only the part perpendicular to the door turns it. Pushing along the door toward the hinge does nothing.</li></ol>
+        <div class="eq"><span class="rt">τ</span> = rF sin θ = r F<sub>⊥</sub> = <span class="rl">r<sub>⊥</sub></span> F</div>
+        <p>r is the distance from the axis to where the force acts, and θ is the angle between <b>r</b> and <b>F</b>. Two equivalent pictures: <span class="lo">5.3.A.1–2</span> <span class="lo">5.3.B.2</span></p>
+        <ul class="clean small">
+          <li><b>Component picture:</b> keep r, use only the perpendicular component F<sub>⊥</sub> = F sin θ.</li>
+          <li><b>Lever-arm picture:</b> keep F, use the <b>lever arm</b> r<sub>⊥</sub>: the perpendicular distance from the axis to the force's line of action.</li>
+        </ul>
+        <p class="small">Units: N·m. Not joules: torque is not energy, even though the units multiply the same way. A force whose line of action passes through the axis gives zero torque.</p>
+        <p class="small">To analyse torques, draw a <b>force diagram</b>: like an FBD, but the object is drawn as a shape and each force arrow starts where the force acts. <span class="lo">5.3.B.1</span></p>
+      </div>
+      <div class="card">
+        <p class="small mute" style="margin-top:0">Top view of a 1.0 m door (20 kg) hinged on the left. Choose where and how to push.</p>
+        <div class="fig big"><svg id="dSvg" role="img" aria-label="Top view of a door with a force, its components and the lever arm"></svg></div>
+        <div class="ctl"><label for="dF">Force F</label><input type="range" id="dF" min="0" max="40" step="1" value="20"><output id="dFo"></output></div>
+        <div class="ctl"><label for="dR">Distance r</label><input type="range" id="dR" min="0.05" max="1" step="0.05" value="0.9"><output id="dRo"></output></div>
+        <div class="ctl"><label for="dA">Angle θ</label><input type="range" id="dA" min="0" max="180" step="5" value="90"><output id="dAo"></output></div>
+        <div class="row"><button class="btn pri" id="dGo">▶ Push for 1 s</button><button class="btn" id="dReset">↺ Close door</button></div>
+        <div class="readout"><div class="ro"><span>Lever arm r⊥</span><b class="rl" id="dLa"></b></div><div class="ro"><span>Torque τ</span><b class="rt" id="dTau"></b></div><div class="ro"><span>α = τ/I</span><b class="ra" id="dAl"></b></div></div>
+        <p class="small" id="dOut"></p>
+      </div>
+    </div>
+    <div class="g4" style="margin-top:16px">
+      <div class="card"><h4 style="margin-top:0">Spanner</h4><p class="small">A longer handle increases r: the same hand force gives more torque to loosen a stuck nut.</p></div>
+      <div class="card"><h4 style="margin-top:0">Crowbar</h4><p class="small">Small force × long lever arm on one side = large force × short lever arm on the other.</p></div>
+      <div class="card"><h4 style="margin-top:0">Your forearm</h4><p class="small">The biceps attaches about 4 cm from the elbow; a hand weight is about 35 cm away. The muscle pulls about 9× the weight.</p></div>
+      <div class="card"><h4 style="margin-top:0">Bicycle pedal</h4><p class="small">Pedalling is easiest when the crank is horizontal (θ = 90°) and useless at the top and bottom (θ = 0° or 180°).</p></div>
+    </div>
+    <div class="qbox" id="cp4"></div>
+    </div>
+  </article>
+
+  <article class="station" id="s5" data-st="5">
+    <div class="sthead"><span class="tag">Station 5</span><h3>Rotational inertia: where the mass is matters</h3><span class="done">✓ complete</span></div>
+    <div class="lockmsg"><b>Station locked</b><span class="mute small">Finish the checkpoint in the station above first.</span><button class="btn unlock">Unlock anyway</button></div>
+    <div class="sbody">
+    <div class="g2">
+      <div>
+        <p>Mass resists changes in motion. For rotation, it is not just how much mass, but <b>how far from the axis</b> it is. Mass far out must move fast and far for each turn, so it is harder to get spinning. <span class="lo">5.4.A.1</span></p>
+        <div class="eq"><span class="ri">I</span> = Σ m r²</div>
+        <p>For a point mass at distance r: I = mr². For several objects, add them up. Units: kg·m². <span class="lo">5.4.A.2–3</span> Because of the r², doubling the distance of the mass from the axis makes it <b>four times</b> harder to spin.</p>
+        <div class="scroll"><table class="small"><thead><tr><th>Shape (mass M)</th><th>Axis</th><th class="r">I</th></tr></thead><tbody>
+          <tr><td>Hoop or ring, radius R</td><td>centre</td><td class="r">MR²</td></tr><tr><td>Solid disk, radius R</td><td>centre</td><td class="r">½MR²</td></tr><tr><td>Solid sphere, radius R</td><td>centre</td><td class="r">⅖MR²</td></tr><tr><td>Thin rod, length L</td><td>centre</td><td class="r">¹⁄₁₂ML²</td></tr><tr><td>Thin rod, length L</td><td>one end</td><td class="r">⅓ML²</td></tr></tbody></table></div>
+        <p class="small mute">You do not need to memorise these; the exam provides them. You do need to explain why a hoop has more I than a disk of the same mass and radius: all of its mass is at the rim.</p>
+        <h4>Moving the axis: the parallel-axis theorem</h4>
+        <p class="small">I is smallest about an axis through the centre of mass. <span class="lo">5.4.B.1</span> For a parallel axis a distance d away: <b>I = I<sub>cm</sub> + Md²</b>. <span class="lo">5.4.B.2</span> A 2.0 kg, 1.0 m rod:</p>
+        <div class="fig short"><svg id="paSvg" role="img" aria-label="Rotational inertia of a rod against distance of the axis from its centre"></svg></div>
+        <div class="ctl"><label for="paD">Axis offset d</label><input type="range" id="paD" min="0" max="0.5" step="0.05" value="0.5"><output id="paDo"></output></div>
+        <p class="small" id="paOut"></p>
+      </div>
+      <div class="card">
+        <p class="small mute" style="margin-top:0">A rotor with movable masses on light rods. The same torque spins it for 3 s.</p>
+        <div class="fig big"><svg id="rSvg" role="img" aria-label="Rotor with masses at adjustable radius"></svg></div>
+        <div class="ctl"><label for="rR">Mass radius r</label><input type="range" id="rR" min="0.1" max="0.5" step="0.05" value="0.2"><output id="rRo"></output></div>
+        <div class="ctl"><label for="rM">Each mass</label><input type="range" id="rM" min="0.5" max="3" step="0.5" value="1"><output id="rMo"></output></div>
+        <div class="ctl"><label for="rTq">Torque</label><input type="range" id="rTq" min="0.2" max="2" step="0.1" value="0.5"><output id="rTqo"></output></div>
+        <div class="row small"><span class="mute">Masses:</span><button class="btn on" data-rn="2">2</button><button class="btn" data-rn="4">4</button></div>
+        <div class="row" style="margin-top:6px"><button class="btn pri" id="rGo">▶ Apply torque for 3 s</button></div>
+        <div class="readout"><div class="ro"><span>I = Σmr²</span><b class="ri" id="rI"></b></div><div class="ro"><span>α = τ/I</span><b class="ra" id="rA"></b></div><div class="ro"><span>ω after 3 s</span><b class="rw" id="rW"></b></div></div>
+        <p class="small" id="rOut"></p>
+      </div>
+    </div>
+    <div class="qbox" id="cp5"></div>
+    </div>
+  </article>
+
+  <article class="station" id="s6" data-st="6">
+    <div class="sthead"><span class="tag">Station 6</span><h3>Rotational equilibrium: the seesaw</h3><span class="done">✓ complete</span></div>
+    <div class="lockmsg"><b>Station locked</b><span class="mute small">Finish the checkpoint in the station above first.</span><button class="btn unlock">Unlock anyway</button></div>
+    <div class="sbody">
+    <div class="g2">
+      <div>
+        <div class="eq">Στ = 0 &nbsp;→&nbsp; ω constant</div>
+        <p><b>Rotational equilibrium</b> means the net torque is zero. Then the angular velocity is constant: at rest stays at rest, spinning keeps spinning at the same rate. This is Newton's first law for rotation. <span class="lo">5.5.A.1.ii–iii</span> If the torques do not balance, ω must change. <span class="lo">5.5.A.2</span></p>
+        <p>On a seesaw, each child's weight gives a torque about the pivot: weight × lever arm. Balance needs <b>CCW torques = CW torques</b>:</p>
+        <div class="eq small">m₁g·d₁ = m₂g·d₂</div>
+        <p class="small">A heavier child sits closer; a lighter child sits farther. The weight of a uniform plank acts at its centre, so if the pivot is not at the centre, the plank itself adds a torque. The pivot pushes up with a force equal to the total weight (translational equilibrium).</p>
+        <h4>Two equilibria are independent <span class="lo">5.5.A.1</span></h4>
+        <div class="fig short"><svg id="cpSvg" role="img" aria-label="A couple: equal and opposite forces at the ends of a bar, and a force through the centre"></svg></div>
+        <p class="small"><b>Left:</b> equal and opposite forces at the two ends. Net force zero, but net torque not zero: it spins without moving away (a <em>couple</em>, like turning a steering wheel). <b>Right:</b> a single force through the centre: net torque zero, net force not zero: it moves without spinning.</p>
+      </div>
+      <div class="card">
+        <div class="fig mid"><svg id="ssSvg" role="img" aria-label="Seesaw with two children and torque comparison"></svg></div>
+        <div class="ctl"><label for="ssM1">Left child</label><input type="range" id="ssM1" min="10" max="60" step="5" value="30"><output id="ssM1o"></output></div>
+        <div class="ctl"><label for="ssX1">Left distance</label><input type="range" id="ssX1" min="0" max="2" step="0.05" value="2"><output id="ssX1o"></output></div>
+        <div class="ctl"><label for="ssM2">Right child</label><input type="range" id="ssM2" min="10" max="60" step="5" value="40"><output id="ssM2o"></output></div>
+        <div class="ctl"><label for="ssX2">Right distance</label><input type="range" id="ssX2" min="0" max="2" step="0.05" value="1"><output id="ssX2o"></output></div>
+        <div class="ctl"><label for="ssP">Pivot shift</label><input type="range" id="ssP" min="-0.5" max="0.5" step="0.05" value="0"><output id="ssPo"></output></div>
+        <label class="small"><input type="checkbox" id="ssPl"> include the plank's weight (20 kg, 4 m, uniform)</label>
+        <div class="readout"><div class="ro"><span>CCW torque</span><b class="rt" id="ssCCW"></b></div><div class="ro"><span>CW torque</span><b class="rt" id="ssCW"></b></div><div class="ro"><span>Net torque</span><b id="ssNet"></b></div><div class="ro"><span>Pivot force</span><b class="rn" id="ssN"></b></div></div>
+        <p class="small" id="ssOut"></p>
+        <div class="row"><button class="btn" id="ssChal">Give me a balance challenge</button></div>
+        <p class="small" id="ssChalOut" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="qbox" id="cp6"></div>
+    </div>
+  </article>
+
+  <article class="station" id="s7" data-st="7">
+    <div class="sthead"><span class="tag">Station 7</span><h3>Static equilibrium: when will it tip?</h3><span class="done">✓ complete</span></div>
+    <div class="lockmsg"><b>Station locked</b><span class="mute small">Finish the checkpoint in the station above first.</span><button class="btn unlock">Unlock anyway</button></div>
+    <div class="sbody">
+    <div class="g2">
+      <div>
+        <p><b>Static equilibrium</b> needs both: ΣF = 0 (no translation) <b>and</b> Στ = 0 about <em>any</em> point (no rotation).</p>
+        <p>A 4.0 m, 20 kg uniform plank rests on two supports. A person walks along it. How hard does each support push?</p>
+        <ol class="small">
+          <li><b>Choose the pivot at one support</b>, A. That support's force has zero lever arm, so it drops out of the torque equation.</li>
+          <li>Στ about A = 0 gives F<sub>B</sub> directly.</li>
+          <li>ΣF = 0 then gives F<sub>A</sub> = total weight − F<sub>B</sub>.</li>
+        </ol>
+        <div class="note c"><b>Tipping:</b> a support can only push, never pull. If the maths gives a negative support force, the plank cannot stay in equilibrium: it tips about the other support. On the edge of tipping, the lifting support's force is exactly zero, a favourite AP condition.</div>
+        <p class="small">Real life: cranes carry heavy counterweights for exactly this reason; diving boards are bolted down at the back end; you lean back when carrying something heavy in front of you.</p>
+      </div>
+      <div class="card">
+        <div class="fig mid"><svg id="pkSvg" role="img" aria-label="Plank on two supports with a person, and force arrows"></svg></div>
+        <div class="ctl"><label for="pkX">Person at x</label><input type="range" id="pkX" min="0" max="4" step="0.05" value="2.5"><output id="pkXo"></output></div>
+        <div class="ctl"><label for="pkM">Person mass</label><input type="range" id="pkM" min="40" max="100" step="5" value="60"><output id="pkMo"></output></div>
+        <div class="ctl"><label for="pkB">Support B at</label><input type="range" id="pkB" min="2" max="3.8" step="0.1" value="3"><output id="pkBo"></output></div>
+        <p class="small mute">Support A is fixed at x = 0.5 m. The plank's weight acts at x = 2.0 m.</p>
+        <div class="readout"><div class="ro"><span>Force from A</span><b class="rn" id="pkA"></b></div><div class="ro"><span>Force from B</span><b class="rn" id="pkFB"></b></div><div class="ro"><span>Total weight</span><b class="rg" id="pkW"></b></div></div>
+        <p class="small" id="pkOut"></p>
+      </div>
+    </div>
+    <div class="qbox" id="cp7"></div>
+    </div>
+  </article>
+
+  <article class="station" id="s8" data-st="8">
+    <div class="sthead"><span class="tag">Station 8</span><h3>Newton's second law for rotation: τ<sub>net</sub> = Iα</h3><span class="done">✓ complete</span></div>
+    <div class="lockmsg"><b>Station locked</b><span class="mute small">Finish the checkpoint in the station above first.</span><button class="btn unlock">Unlock anyway</button></div>
+    <div class="sbody">
+    <div class="g2">
+      <div>
+        <div class="eq"><span class="ra">α</span> = <span class="rt">τ<sub>net</sub></span> / <span class="ri">I</span></div>
+        <p>The angular acceleration is proportional to the net torque, in the same direction, and inversely proportional to the rotational inertia. <span class="lo">5.6.A.1–2</span> Compare a = F<sub>net</sub>/m.</p>
+        <p class="small"><b>Where it comes from:</b> for one point mass pushed by a tangential force, F = ma<sub>t</sub> = m(rα). Multiply both sides by r: rF = (mr²)α, so τ = Iα. Adding up all the points of a rigid object gives τ<sub>net</sub> = (Σmr²)α.</p>
+        <p>In Unit 2 the pulley was ideal: massless. A real pulley has rotational inertia, so it takes a net torque to spin it up. That means the <b>tensions on the two sides must differ</b>: (T₂ − T₁)R = Iα.</p>
+        <p class="small">To solve it, analyse each block with ΣF = ma, the pulley with Στ = Iα, and link them with a = αR (no slipping). The linear and rotational analyses are done separately, then connected. <span class="lo">5.6.A.3</span></p>
+      </div>
+      <div class="card">
+        <p class="small mute" style="margin-top:0">A block on a frictionless table is pulled by a hanging block, over a pulley that is a solid disk (I = ½MR²).</p>
+        <div class="fig big"><svg id="mpSvg" role="img" aria-label="Block, hanging block and a massive pulley"></svg></div>
+        <div class="ctl"><label for="mpM1">Table block m₁</label><input type="range" id="mpM1" min="0.5" max="5" step="0.5" value="2"><output id="mpM1o"></output></div>
+        <div class="ctl"><label for="mpM2">Hanging m₂</label><input type="range" id="mpM2" min="0.5" max="5" step="0.5" value="1"><output id="mpM2o"></output></div>
+        <div class="ctl"><label for="mpM">Pulley mass M</label><input type="range" id="mpM" min="0" max="8" step="0.5" value="2"><output id="mpMo"></output></div>
+        <div class="ctl"><label for="mpR">Pulley radius R</label><input type="range" id="mpR" min="0.05" max="0.2" step="0.01" value="0.1"><output id="mpRo"></output></div>
+        <div class="row"><button class="btn pri" id="mpGo">▶ Release</button><button class="btn" id="mpReset">↺ Reset</button></div>
+        <div class="readout"><div class="ro"><span>a</span><b class="ra" id="mpA"></b></div><div class="ro"><span>α = a/R</span><b class="ra" id="mpAl"></b></div><div class="ro"><span>T₁ (table side)</span><b id="mpT1"></b></div><div class="ro"><span>T₂ (hanging side)</span><b id="mpT2"></b></div></div>
+        <p class="small" id="mpOut"></p>
+      </div>
+    </div>
+    <div class="qbox" id="cp8"></div>
+    </div>
+  </article>
+</div>
+</section>
+
+<section class="band alt" id="method">
+<div class="wrap">
+  <div class="kick">Mathematical understanding</div>
+  <h2>The translation dictionary, and two methods</h2>
+  <div class="scroll"><table class="small ana" style="max-width:760px">
+    <thead><tr><th>Linear</th><th>Rotational</th><th>Link (point at radius r)</th></tr></thead>
+    <tbody>
+      <tr><td>position x (m)</td><td>angle θ (rad)</td><td>s = rθ</td></tr>
+      <tr><td>velocity v (m/s)</td><td>angular velocity ω (rad/s)</td><td>v = rω</td></tr>
+      <tr><td>acceleration a (m/s²)</td><td>angular acceleration α (rad/s²)</td><td>a<sub>t</sub> = rα</td></tr>
+      <tr><td>mass m (kg)</td><td>rotational inertia I (kg·m²)</td><td>I = Σmr²</td></tr>
+      <tr><td>force F (N)</td><td>torque τ (N·m)</td><td>τ = rF sin θ</td></tr>
+      <tr><td>F<sub>net</sub> = ma</td><td>τ<sub>net</sub> = Iα</td><td></td></tr>
+      <tr><td>ΣF = 0 → v constant</td><td>Στ = 0 → ω constant</td><td></td></tr>
+    </tbody></table></div>
+  <div class="g2" style="margin-top:18px">
+    <div class="card"><h3>Static equilibrium method</h3><ol class="small">
+      <li>Draw a force diagram: the object as a shape, each force where it acts (weight of a uniform object at its centre).</li>
+      <li>Choose a pivot point where an unknown force acts. That force then has no torque.</li>
+      <li>Write Στ = 0: (sum of CCW torques) = (sum of CW torques), each as F × lever arm.</li>
+      <li>Write ΣF<sub>x</sub> = 0 and ΣF<sub>y</sub> = 0 for the remaining unknowns.</li>
+      <li>Check: negative support force? Then it tips.</li>
+    </ol></div>
+    <div class="card"><h3>Rotational dynamics method</h3><ol class="small">
+      <li>Draw separate diagrams for each block and for the rotating object.</li>
+      <li>Blocks: ΣF = ma. Rotating object: Στ = Iα, with CCW (or the direction of motion) positive.</li>
+      <li>Connect with a = αR for a string that does not slip.</li>
+      <li>Solve symbolically. Check limits: M → 0 should give the Unit 2 answer.</li>
+    </ol></div>
+  </div>
+  <h3 style="margin-top:22px">Unit 5 equations: meaning, units and traps</h3>
+  <div class="scroll"><table class="stack small">
+    <thead><tr><th>Equation</th><th>What it says</th><th>Units</th><th>When it applies</th><th>Common mistake</th></tr></thead>
+    <tbody>
+      <tr><td><b>Δθ = s/r</b></td><td>Angle from arc length</td><td>rad</td><td>Always</td><td>Using degrees</td></tr>
+      <tr><td><b>ω = ω₀ + αt</b> etc.</td><td>Angular kinematics</td><td>rad/s, rad/s²</td><td>Constant α</td><td>Mixing revolutions and radians</td></tr>
+      <tr><td><b>v = rω, a<sub>t</sub> = rα</b></td><td>Rim / point speed</td><td>m/s, m/s²</td><td>Rigid object, radians</td><td>Confusing a<sub>t</sub> with centripetal ω²r</td></tr>
+      <tr><td><b>τ = rF sin θ</b></td><td>Torque</td><td>N·m</td><td>θ between r and F</td><td>Using the angle with the wrong line; calling N·m "joules"</td></tr>
+      <tr><td><b>I = Σmr²</b></td><td>Rotational inertia</td><td>kg·m²</td><td>Point masses (≤ 5 on the exam)</td><td>Forgetting to square r; using diameter</td></tr>
+      <tr><td><b>I = I<sub>cm</sub> + Md²</b></td><td>Parallel-axis theorem</td><td>kg·m²</td><td>Axis parallel to one through the centre of mass</td><td>Using it from an axis not through the cm</td></tr>
+      <tr><td><b>Στ = 0</b></td><td>Rotational equilibrium</td><td>N·m</td><td>ω constant (often zero)</td><td>Forgetting a weight; wrong lever arm</td></tr>
+      <tr><td><b>τ<sub>net</sub> = Iα</b></td><td>Rotational second law</td><td>N·m</td><td>Fixed axis</td><td>Assuming equal tensions over a massive pulley</td></tr>
+    </tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="examples">
+<div class="wrap">
+  <div class="kick">Worked examples</div>
+  <h2>Five problems, from routine to AP level</h2>
+  <p class="lead">Reveal one step at a time. Before each click, say the next step out loud. Use g = 10 N/kg.</p>
+  <div id="exList"></div>
+</div>
+</section>
+
+<section class="band alt" id="myths">
+<div class="wrap">
+  <div class="kick">Common misconceptions</div>
+  <h2>What students believe about rotation</h2>
+  <p class="lead">Each card shows the belief, why it is wrong, the correct physics, and a classroom move that works.</p>
+  <div id="mythList"></div>
+</div>
+</section>
+
+<section class="band" id="practice">
+<div class="wrap">
+  <div class="kick">Test your understanding</div>
+  <h2>Practice set: 12 questions, getting harder</h2>
+  <p class="lead">Retry wrong answers. Your score counts first attempts only.</p>
+  <div class="card"><div class="row"><span>First-try score:</span><b class="score" id="pScore">0 / 12</b></div></div>
+  <div id="pList"></div>
+</div>
+</section>
+
+<section class="band alt" id="challenge">
+<div class="wrap">
+  <div class="kick">AP-level challenge</div>
+  <h2>Three problems in free-response style</h2>
+  <div class="card">
+    <h3>Challenge 1: measure a pulley's rotational inertia (experimental design and analysis)</h3>
+    <p>A string wrapped around a pulley of radius R = 0.050 m holds a hanging mass m. The pulley turns on a low-friction axle. A student releases different masses from rest and measures their acceleration a with a motion sensor.</p>
+    <div class="scroll"><table style="max-width:560px"><thead><tr><th>m (kg)</th><th class="r">0.10</th><th class="r">0.20</th><th class="r">0.30</th><th class="r">0.40</th><th class="r">0.50</th></tr></thead><tbody><tr><td>a (m/s²)</td><td class="r">0.47</td><td class="r">0.92</td><td class="r">1.29</td><td class="r">1.68</td><td class="r">1.98</td></tr></tbody></table></div>
+    <details><summary>Derive a straight-line model first</summary><p class="small">Hanging mass: mg − T = ma. Pulley: TR = Iα = I(a/R). So T = Ia/R², and mg = a(m + I/R²). Rearranged: <b>1/a = (I/(gR²))·(1/m) + 1/g</b>. A graph of 1/a against 1/m is a straight line with slope I/(gR²) and intercept 1/g. The intercept gives a built-in check: it should be about 0.10 s²/m.</p></details>
+    <div class="row" style="margin-top:8px"><button class="btn on" id="c1a">Plot a vs m</button><button class="btn" id="c1b">Plot 1/a vs 1/m</button></div>
+    <div class="fig" style="max-width:640px;margin-top:8px"><svg id="c1Svg" role="img" aria-label="Graph of the pulley data"></svg></div>
+    <p class="small" id="c1Note"></p>
+    <div class="qbox" id="c1q"></div>
+  </div>
+  <div class="card">
+    <h3>Challenge 2: the hanging sign (static equilibrium)</h3>
+    <p>A uniform 10 kg beam of length L is hinged to a wall at one end and held horizontal by a cable from its far end to the wall, at 30° above the beam. A 20 kg sign hangs from the far end. Find the cable tension and the force from the hinge.</p>
+    <div class="steps" id="c2steps">
+      <div class="st"><b class="k">Forces on the beam:</b> beam weight 100 N at L/2; sign 200 N at L; cable tension T at L, at 30° above the beam toward the wall; hinge force (unknown size and direction) at the wall.</div>
+      <div class="st"><b class="k">Pivot at the hinge</b>, which removes both unknown hinge components from the torque equation.</div>
+      <div class="st"><b class="k">Torques:</b> CCW from the cable: (T sin 30°)·L. CW: 100·(L/2) + 200·L. Set equal: 0.5T·L = 250L → <b>T = 500 N</b>. Notice L cancels.</div>
+      <div class="st"><b class="k">Horizontal forces:</b> the cable pulls toward the wall with T cos 30° ≈ 433 N, so the hinge pushes outward with <b>433 N</b>.</div>
+      <div class="st"><b class="k">Vertical forces:</b> up: T sin 30° = 250 N plus hinge H<sub>y</sub>. Down: 300 N. So <b>H<sub>y</sub> = 50 N up</b>.</div>
+      <div class="st"><b class="k">Reasoning check:</b> a shallower cable angle (smaller sin θ) needs a much bigger tension for the same torque. That is why cables are attached high on the wall.</div>
+    </div>
+    <div class="row"><button class="btn pri" data-steps="c2steps">Next step</button><button class="btn" data-all="c2steps">Show all</button></div>
+  </div>
+  <div class="card">
+    <h3>Challenge 3: hoop vs disk (qualitative/quantitative translation)</h3>
+    <div class="qbox" id="c3q" style="margin-top:0"></div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="teacher">
+<div class="wrap">
+  <div class="kick">Teacher's corner</div>
+  <h2>Teaching rotation with confidence</h2>
+  <p class="lead">Rotation feels new, but it is the old physics in disguise. Build the analogy table with your class and let students predict each rotational law before you show it.</p>
+  <details open><summary>Where this sits in the course and exam</summary><ul class="clean small">
+    <li>Unit 5 is 10–15% of the multiple-choice section, about 15–20 class periods. Unit 6 (energy and angular momentum of rotating systems) builds directly on it.</li>
+    <li>Boundaries: direction of torque as a vector is not required (use CW/CCW); rotation in one plane only; rotational inertia calculations for at most five point objects; formulas for extended objects are provided.</li>
+    <li>Force diagrams (forces drawn where they act) are expected for torque problems, in addition to free-body diagrams.</li>
+  </ul></details>
+  <details><summary>Suggested sequence (about 3–4 weeks)</summary><ol class="small">
+    <li>Radians and angular kinematics, built from the Unit 1 analogy (Stations 1–3).</li>
+    <li>Torque: door and spanner experiences first, then τ = rF sin θ (Station 4).</li>
+    <li>Rotational inertia with hands-on rotors (Station 5).</li>
+    <li>Balance and static equilibrium labs (Stations 6–7).</li>
+    <li>τ = Iα and massive pulleys (Station 8), then link to Unit 6.</li>
+  </ol></details>
+  <details><summary>Demonstrations</summary><ul class="clean small">
+    <li><b>Door push contest:</b> one student pushes near the hinge, another at the handle, in opposite directions. The handle always wins.</li>
+    <li><b>Meter-stick balance:</b> find the centre of mass by sliding two fingers together under a stick; they always meet at the centre.</li>
+    <li><b>Two rods, same mass:</b> one with weights taped at the ends, one at the middle. Students twist both: the difference is dramatic.</li>
+    <li><b>Spool on a string:</b> pull the thread at different angles; the spool rolls toward or away from you. Lever-arm reasoning about the contact point predicts it.</li>
+    <li><b>Tightrope pole:</b> balance a broom vertically on a finger, then try a pencil. Larger I and higher centre of mass → slower tipping.</li>
+    <li><b>Forearm model:</b> rubber band "biceps" on a hinged ruler; measure the force needed to hold a weight.</li>
+  </ul></details>
+  <details><summary>Three labs, ready to run</summary><div class="scroll"><table class="small">
+    <tr><th></th><th>Torque balance</th><th>Rotational inertia</th><th>Angular kinematics</th></tr>
+    <tr><th>Question</th><td>What condition makes a meter stick balance?</td><td>How does the I of a rotor depend on where its masses are?</td><td>Is ω proportional to t for a constant torque?</td></tr>
+    <tr><th>Independent</th><td>Mass and position on one side</td><td>Radius of the masses</td><td>Time</td></tr>
+    <tr><th>Dependent</th><td>Position needed on the other side</td><td>Acceleration of a falling mass (gives I)</td><td>Angular velocity (phone gyroscope, e.g. phyphox)</td></tr>
+    <tr><th>Controlled</th><td>Pivot position, stick</td><td>Hanging mass, string radius</td><td>Torque from the same falling mass</td></tr>
+    <tr><th>Analysis</th><td>Compare Σ(mg·d) on each side</td><td>I vs r²: straight line, slope = Σm</td><td>ω–t graph: slope = α; compare τ/I</td></tr>
+    <tr><th>Uncertainty</th><td>Locating centres of the masses; stick's own weight if pivot off-centre</td><td>Axle friction (measure with no added masses)</td><td>Phone not at the axis; friction</td></tr>
+  </table></div></details>
+  <details><summary>Questions to ask in class</summary><ul class="clean small">
+    <li>"Where is the axis? What is the lever arm of this force?"</li>
+    <li>"Which force has zero torque about this point, and why is that useful?"</li>
+    <li>"Two riders on a merry-go-round: who has the larger ω? The larger v?"</li>
+    <li>"If you move the masses outward, what happens to I? To α for the same torque?"</li>
+    <li>"Can an object be in rotational equilibrium while it spins?" (Yes: constant ω.)</li>
+  </ul></details>
+  <details><summary>Simple English for ESL learners</summary><div class="scroll"><table class="small">
+    <tr><th>Idea</th><th>Simple English</th></tr>
+    <tr><td>Axis / pivot</td><td>"The point or line it turns around."</td></tr>
+    <tr><td>Angular velocity</td><td>"How fast it turns. Radians each second."</td></tr>
+    <tr><td>Torque</td><td>"How strongly a force turns something. Force times lever arm."</td></tr>
+    <tr><td>Lever arm</td><td>"The shortest distance from the pivot to the line of the force."</td></tr>
+    <tr><td>Rotational inertia</td><td>"How hard it is to start or stop turning. Mass far from the axis makes it harder."</td></tr>
+    <tr><td>Equilibrium</td><td>"Balanced. No net force and no net torque."</td></tr>
+    <tr><td>Clockwise / counterclockwise</td><td>"The way clock hands move / the other way."</td></tr>
+  </table></div><p class="small">Sentence frame: "The <u>[force]</u> makes a <u>[CW/CCW]</u> torque about the <u>[pivot]</u>, because its line of action is <u>[distance]</u> from the pivot."</p></details>
+  <details><summary>Tough student questions, and good answers</summary><div class="small">
+    <p><b>"Why do we have to use radians?"</b> Because s = rθ defines the radian: it is the angle that makes arc length equal r × angle with no conversion factor. In degrees you would need s = (π/180)rθ everywhere.</p>
+    <p><b>"Torque and energy are both N·m. Are they the same?"</b> No. Work is force × distance <em>along</em> the force; torque is force × distance <em>perpendicular</em> to it. We write torque as N·m and energy as J to keep them apart.</p>
+    <p><b>"Why does a tightrope walker's pole help?"</b> It increases rotational inertia about the rope, so the same unbalanced torque gives a much smaller angular acceleration. She has more time to correct.</p>
+    <p><b>"Why does the hinge force sometimes point in a strange direction?"</b> The hinge supplies whatever force is needed to make ΣF = 0 after the other forces are fixed. Find its components separately; do not assume it is along the beam.</p>
+    <p><b>"If the net force on a wheel is zero, can it speed up its spin?"</b> Yes, with a couple: two equal and opposite forces with different lines of action. Net force zero, net torque not zero.</p>
+  </div></details>
+</div>
+</section>
+
+<section class="band alt" id="mastery">
+<div class="wrap">
+  <div class="kick">Mastery check</div>
+  <h2>Are you ready for Unit 6: Energy and Momentum of Rotating Systems?</h2>
+  <p class="lead">Twelve questions, one attempt each, then a concept-by-concept report.</p>
+  <div id="mList"></div>
+  <div class="card" id="mReport" hidden>
+    <h3>Your readiness report</h3>
+    <div class="row"><b class="score" id="mScore"></b><span id="mVerdict" class="big"></span></div>
+    <div id="mCats" style="margin-top:12px"></div>
+    <div id="mRevisit"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="mRetake">Retake the mastery check</button></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Reflection</h3>
+    <p class="small mute">Saved in this browser only.</p>
+    <label class="small" for="r1">1. Explain why the same force can produce different torques. Use the door as your example.</label><textarea id="r1"></textarea>
+    <label class="small" for="r2">2. Why does a hoop have more rotational inertia than a disk of the same mass and radius?</label><textarea id="r2"></textarea>
+    <label class="small" for="r3">3. Which pivot would you choose for a ladder-against-a-wall problem, and why?</label><textarea id="r3"></textarea>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Coming next: Unit 6, Energy and Momentum of Rotating Systems</h3><p>Spinning things carry kinetic energy (½Iω²) and angular momentum (Iω). Why does a skater spin faster when she pulls in her arms? Why does a solid ball beat a hoop down a ramp?</p></div>
+</div>
+</section>
+
+<footer><div class="wrap">AP Physics 1 · Unit 5 Torque and Rotational Dynamics (Topics 5.1–5.6). Learning objective codes follow the College Board AP Physics 1 Course and Exam Description, Fall 2026 edition. AP is a registered trademark of the College Board, which does not endorse this material.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const clean=v=>Math.abs(v)<1e-9?0:v;
+const f=(v,d=1)=>{v=clean(v);let s=(Math.round(v*10**d)/10**d).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('-','−')};
+const sf=(v,d=1)=>{const s=f(v,d);return (clean(Math.round(v*10**d))>0?'+':'')+s};
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={ink:'#eaf1fb',mute:'#a7b8d0',dim:'#7a8fae',line:'#28436b',grid:'#1f3557',teal:'#2dd4bf',sky:'#60a5fa',coral:'#fb7185',violet:'#c4b5fd',ok:'#4ade80'};
+function niceStep(range,n){const raw=range/Math.max(1,n);const p=10**Math.floor(Math.log10(raw));const m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p}
+function arrowSvg(x1,y,x2,col,lab,w=3){const d=x2-x1;if(Math.abs(d)<3)return `<circle cx="${x1}" cy="${y}" r="3.5" fill="${col}"/>`+(lab?`<text x="${x1+8}" y="${y-6}" fill="${col}" font-size="12">${lab}</text>`:'');const s=Math.sign(d),h=Math.min(10,Math.abs(d)*.6);return `<line x1="${x1}" y1="${y}" x2="${x2-s*h}" y2="${y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y} ${x2-s*h},${y-6} ${x2-s*h},${y+6}" fill="${col}"/>`+(lab?`<text x="${(x1+x2)/2}" y="${y-8}" fill="${col}" font-size="12" text-anchor="middle">${lab}</text>`:'')}
+
+/* ---------- generic graph ---------- */
+function graph(svg,o){
+  const W=svg.clientWidth||500,H=svg.clientHeight||170,narrow=W<380;
+  const L=narrow?34:44,R=10,Tp=10,B=24,pw=W-L-R,ph=H-Tp-B,T=o.T,N=160;
+  const fs=[o.f].concat(o.g2?[o.g2]:[]);let lo=0,hi=0;
+  fs.forEach(fn=>{for(let i=0;i<=N;i++){const y=fn(T*i/N);if(y<lo)lo=y;if(y>hi)hi=y}});
+  if(o.ymin!=null){lo=Math.min(lo,o.ymin);hi=Math.max(hi,o.ymax)}
+  if(hi-lo<1e-6){hi+=1;lo-=1}
+  const pad=(hi-lo)*.08;hi+=pad;lo-=pad;
+  const X=t=>L+t/T*pw,Y=y=>Tp+(hi-y)/(hi-lo)*ph;
+  let s='';const ys=niceStep(hi-lo,narrow?3:5);
+  for(let v=Math.ceil(lo/ys)*ys;v<=hi;v+=ys){const yy=Y(v);s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="${C.grid}"/><text x="${L-5}" y="${yy+4}" fill="${C.dim}" font-size="11" text-anchor="end">${f(v,ys<1?1:0)}</text>`}
+  const xs=niceStep(T,narrow?4:8);
+  for(let t=0;t<=T+1e-9;t+=xs){s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${Tp}" y2="${Tp+ph}" stroke="${C.grid}"/><text x="${X(t)}" y="${H-7}" fill="${C.dim}" font-size="11" text-anchor="middle">${f(t,xs<1?1:0)}</text>`}
+  s+=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="${C.mute}" stroke-width="1.3"/><line x1="${L}" x2="${L}" y1="${Tp}" y2="${Tp+ph}" stroke="${C.mute}"/>`;
+  s+=`<text x="${W-R}" y="${Tp+11}" fill="${C.mute}" font-size="11" text-anchor="end">t (s) →</text>`;
+  const id=svg.id+'c';s+=`<defs><clipPath id="${id}a"><rect x="${L}" y="${Tp}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+  if(o.shade&&o.tc>0){
+    let p=`M${X(0)},${Y(0)}`;const n=Math.max(2,Math.ceil(80*o.tc/T));for(let i=0;i<=n;i++){const t=o.tc*i/n;p+=` L${X(t)},${Y(o.f(t))}`}p+=` L${X(o.tc)},${Y(0)} Z`;
+    s+=`<defs><clipPath id="${id}p"><rect x="0" y="0" width="${W}" height="${Y(0)}"/></clipPath><clipPath id="${id}n"><rect x="0" y="${Y(0)}" width="${W}" height="${H}"/></clipPath></defs>`;
+    s+=`<path d="${p}" fill="${o.posCol||C.teal}" fill-opacity=".32" clip-path="url(#${id}p)"/><path d="${p}" fill="${C.coral}" fill-opacity=".28" clip-path="url(#${id}n)"/>`;
+  }
+  const path=fn=>{let d='';for(let i=0;i<=N;i++){const t=T*i/N;d+=(i?' L':'M')+X(t).toFixed(1)+','+Y(fn(t)).toFixed(1)}return d};
+  if(o.g2)s+=`<path d="${path(o.g2)}" fill="none" stroke="${C.violet}" stroke-width="3" stroke-dasharray="7 6"/>`;
+  s+=`<path d="${path(o.f)}" fill="none" stroke="${o.color||C.ink}" stroke-width="2.6"/>`;
+  s+=`<g clip-path="url(#${id}a)">`;if(o.secant){const [a,b]=o.secant;s+=`<line x1="${X(a)}" y1="${Y(o.f(a))}" x2="${X(b)}" y2="${Y(o.f(b))}" stroke="${C.violet}" stroke-width="2.2"/><circle cx="${X(b)}" cy="${Y(o.f(b))}" r="4.5" fill="${C.violet}"/>`}
+  if(o.tan!=null&&o.tc!=null){const t0=o.tc,y0=o.f(t0),dt=T/5;const ya=y0-o.tan*dt,yb=y0+o.tan*dt;s+=`<line x1="${X(t0-dt)}" y1="${Y(ya)}" x2="${X(t0+dt)}" y2="${Y(yb)}" stroke="${C.sky}" stroke-width="2" stroke-dasharray="${o.secant?'0':'5 4'}"/>`}s+='</g>';
+  if(o.tc!=null){s+=`<line x1="${X(o.tc)}" x2="${X(o.tc)}" y1="${Tp}" y2="${Tp+ph}" stroke="${C.mute}" stroke-dasharray="3 4"/><circle cx="${X(o.tc)}" cy="${Y(o.f(o.tc))}" r="5" fill="${o.color||C.ink}" stroke="#0c1726" stroke-width="2"/>`}
+  if(o.ylab)s+=`<text x="${L+6}" y="${Tp+13}" fill="${C.mute}" font-size="11.5">${o.ylab}</text>`;
+  svg.innerHTML=s;
+}
+
+/* ---------- MCQ + numeric engine ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mcq(el,q,mode,done){
+  const opts=q.keep?q.o.map((o,i)=>({o,i})):shuffle(q.o.map((o,i)=>({o,i})));
+  el.innerHTML=(q.h?`<div class="qh">${q.h}</div>`:'')+`<p class="q">${q.q}</p>${q.fig?`<div class="qfig">${q.fig}</div>`:''}<div class="opts">${opts.map(({o},k)=>`<button class="opt" data-k="${k}">${String.fromCharCode(65+k)}. ${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+  let first=true,fin=false;const fb=el.querySelector('.fb');
+  el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+    if(fin)return;const k=+b.dataset.k,o=opts[k].o,ok=o[1];
+    if(ok||mode==='once'){
+      fin=true;el.querySelectorAll('.opt').forEach((bb,kk)=>{bb.disabled=true;if(opts[kk].o[1])bb.classList.add('right')});
+      if(!ok)b.classList.add('wrong');
+      fb.innerHTML=(ok?`<span class="y">${first?'Correct.':'Correct now.'}</span> `:`<span class="n">Not this one.</span> `)+o[2]+
+       `<div class="why"><b>Why each choice is right or wrong:</b><ul class="clean">${opts.map(({o:oo},kk)=>`<li><span class="${oo[1]?'ok':'bad'}">${String.fromCharCode(65+kk)} ${oo[1]?'✓':'✗'}</span> ${oo[2]}</li>`).join('')}</ul></div>`+(q.x?`<div class="note t small">${q.x}</div>`:'');
+      done&&done(first&&ok);
+    }else{b.classList.add('wrong');b.disabled=true;fb.innerHTML=`<span class="n">Not quite.</span> ${o[2]} Try again.`}
+    first=false;
+  }));
+}
+function numq(el,q,mode,done){
+  el.innerHTML=(q.h?`<div class="qh">${q.h}</div>`:'')+`<p class="q">${q.q}</p>${q.fig?`<div class="qfig">${q.fig}</div>`:''}<div class="numrow"><input type="text" inputmode="decimal" aria-label="Your answer"><span>${q.u}</span><button class="btn pri">Check</button>${q.hint?'<button class="btn hb">Hint</button>':''}</div><div class="fb" aria-live="polite"></div>`;
+  const inp=el.querySelector('input'),fb=el.querySelector('.fb');let first=true,fin=false;
+  const check=()=>{if(fin)return;const v=parseFloat(inp.value.replace('−','-').replace(',','.'));if(isNaN(v)){fb.innerHTML='<span class="n">Enter a number.</span>';return}
+    const ok=Math.abs(v-q.a)<=Math.max(Math.abs(q.a)*(q.tol||0.03),0.051);
+    if(ok||mode==='once'){fin=true;inp.disabled=true;el.querySelectorAll('.btn').forEach(b=>b.disabled=true);
+      fb.innerHTML=(ok?`<span class="y">${first?'Correct.':'Correct now.'}</span>`:`<span class="n">Not quite.</span> The answer is <b>${f(q.a,q.d??1)} ${q.u}</b>.`)+`<div class="note t small">${q.x}</div>`;done&&done(first&&ok)}
+    else{fb.innerHTML=`<span class="n">Not quite.</span> ${q.wrong||'Check your signs and units, then try again.'}`;el.querySelector('.numrow').classList.remove('shake');void el.offsetWidth;el.querySelector('.numrow').classList.add('shake')}
+    first=false};
+  el.querySelector('.btn.pri').addEventListener('click',check);inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+  const hb=el.querySelector('.hb');if(hb)hb.addEventListener('click',()=>{fb.innerHTML=`<span class="mute">Hint:</span> ${q.hint}`});
+}
+function ask(el,q,mode,done){(q.a!=null?numq:mcq)(el,q,mode,done)}
+
+/* mini static graph for questions: series [{pts:[[t,y]...],col,lab}] */
+function mini(series,o={}){
+  const W=300,H=170,L=34,R=10,Tp=12,B=26,pw=W-L-R,ph=H-Tp-B;const T=o.T||Math.max(...series.flatMap(s=>s.pts.map(p=>p[0])));
+  const ally=series.flatMap(s=>s.pts.map(p=>p[1]));let lo=o.lo??Math.min(0,...ally),hi=o.hi??Math.max(0,...ally);if(hi-lo<1e-6){hi+=1;lo-=1}
+  const X=t=>L+t/T*pw,Y=y=>Tp+(hi-y)/(hi-lo)*ph;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.al||'graph'}">`;
+  if(o.ticks){const ys=niceStep(hi-lo,4);for(let v=Math.ceil(lo/ys)*ys;v<=hi+1e-9;v+=ys)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.grid}"/><text x="${L-4}" y="${Y(v)+4}" fill="${C.dim}" font-size="10" text-anchor="end">${f(v,0)}</text>`;
+    const xs=niceStep(T,6);for(let t=0;t<=T+1e-9;t+=xs)s+=`<text x="${X(t)}" y="${H-8}" fill="${C.dim}" font-size="10" text-anchor="middle">${f(t,0)}</text>`}
+  s+=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="${C.mute}"/><line x1="${L}" x2="${L}" y1="${Tp}" y2="${Tp+ph}" stroke="${C.mute}"/>`;
+  s+=`<text x="${L+4}" y="${Tp+10}" fill="${C.mute}" font-size="11">${o.y||''}</text><text x="${W-R}" y="${Y(0)-4}" fill="${C.mute}" font-size="10.5" text-anchor="end">t${o.ticks?' (s)':''}</text>`;
+  series.forEach(se=>{const d=se.fn?Array.from({length:61},(_,i)=>{const t=T*i/60;return (i?'L':'M')+X(t).toFixed(1)+','+Y(se.fn(t)).toFixed(1)}).join(' '):se.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+    s+=`<path d="${d}" fill="none" stroke="${se.col||C.sky}" stroke-width="2.6"/>`;if(se.lab){const p=se.pts[se.pts.length-1];s+=`<text x="${X(p[0])-4}" y="${Y(p[1])-7}" fill="${se.col||C.sky}" font-size="12" text-anchor="end">${se.lab}</text>`}});
+  return s+'</svg>';
+}
+const FC={g:'#facc15',n:'#4ade80',t:'#c4b5fd',f:'#fb923c',s:'#f472b6',p:'#e2e8f0',net:'#fb7185'};
+const G=10;
+function arr(x1,y1,x2,y2,col,lab,w=3,dash){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<3)return '';const ux=dx/L,uy=dy/L,h=Math.min(11,L*.5),bx=x2-ux*h,by=y2-uy*h;
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash?' stroke-dasharray="6 5"':''}/><polygon points="${x2},${y2} ${bx-uy*6},${by+ux*6} ${bx+uy*6},${by-ux*6}" fill="${col}"/>`+(lab?`<text x="${x2+ux*14}" y="${y2+uy*14+4}" fill="${col}" font-size="12.5" text-anchor="middle">${lab}</text>`:'')}
+function fbd(cx,cy,list){const grp={};list.forEach(f=>{if(f.L>0.5){const k=Math.round(f.a);(grp[k]=grp[k]||[]).push(f)}});let s='';
+  Object.values(grp).forEach(g=>g.forEach((f,i)=>{const r=f.a*Math.PI/180,ux=Math.cos(r),uy=-Math.sin(r),o=(i-(g.length-1)/2)*13,px=-uy*o,py=ux*o;s+=arr(cx+px,cy+py,cx+px+ux*f.L,cy+py+uy*f.L,f.c,f.lab,3,f.dash)}));
+  return s+`<circle cx="${cx}" cy="${cy}" r="6" fill="${C.ink}"/>`}
+function plotPts(svg,o){const W=svg.clientWidth||500,H=svg.clientHeight||170,narrow=W<380,L=narrow?36:46,R=10,Tp=12,B=26,pw=W-L-R,ph=H-Tp-B;
+  const all=o.series.flatMap(s=>s.pts);let x0=o.xmin??Math.min(0,...all.map(p=>p[0])),x1=o.xmax??Math.max(1e-9,...all.map(p=>p[0])),y0=o.ymin??Math.min(0,...all.map(p=>p[1])),y1=o.ymax??Math.max(1e-9,...all.map(p=>p[1]));
+  if(x1-x0<1e-9)x1=x0+1;if(y1-y0<1e-9)y1=y0+1;if(o.ymax==null)y1+=(y1-y0)*.08;if(o.xmax==null)x1+=(x1-x0)*.06;
+  const X=x=>L+(x-x0)/(x1-x0)*pw,Y=y=>Tp+(y1-y)/(y1-y0)*ph;let s='';
+  const ys=niceStep(y1-y0,narrow?3:5),yd=ys<0.1?2:ys<1?1:0;for(let v=Math.ceil(y0/ys)*ys;v<=y1+1e-9;v+=ys)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.grid}"/><text x="${L-5}" y="${Y(v)+4}" fill="${C.dim}" font-size="11" text-anchor="end">${f(v,yd)}</text>`;
+  const xs=niceStep(x1-x0,narrow?4:7),xd=xs<0.1?2:xs<1?1:0;for(let v=Math.ceil(x0/xs)*xs;v<=x1+1e-9;v+=xs)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Tp}" y2="${Tp+ph}" stroke="${C.grid}"/><text x="${X(v)}" y="${H-7}" fill="${C.dim}" font-size="11" text-anchor="middle">${f(v,xd)}</text>`;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${Y(Math.max(y0,Math.min(0,y1)))}" y2="${Y(Math.max(y0,Math.min(0,y1)))}" stroke="${C.mute}"/><line x1="${L}" x2="${L}" y1="${Tp}" y2="${Tp+ph}" stroke="${C.mute}"/>`;
+  s+=`<defs><clipPath id="${svg.id}k"><rect x="${L}" y="${Tp}" width="${pw}" height="${ph}"/></clipPath></defs><g clip-path="url(#${svg.id}k)">`;
+  if(o.fit)s+=`<line x1="${X(x0)}" y1="${Y(o.fit.m*x0+o.fit.b)}" x2="${X(x1)}" y2="${Y(o.fit.m*x1+o.fit.b)}" stroke="${o.fit.c||C.teal}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  o.series.forEach(se=>{if(se.line&&se.pts.length>1)s+=`<path d="${se.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${se.col}" stroke-width="2.4"/>`;if(se.dots)se.pts.forEach(p=>s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="${se.col}"/>`)});
+  s+='</g>'+`<text x="${L+6}" y="${Tp+12}" fill="${C.mute}" font-size="11.5">${o.ylab||''}</text><text x="${W-R}" y="${Tp+ph-6}" fill="${C.mute}" font-size="11.5" text-anchor="end">${o.xlab||''}</text>`;svg.innerHTML=s}
+function fitLine(pts,origin){const n=pts.length;if(n<2)return null;if(origin){const m=pts.reduce((a,p)=>a+p[0]*p[1],0)/pts.reduce((a,p)=>a+p[0]*p[0],0);return {m,b:0}}
+  const mx=pts.reduce((a,p)=>a+p[0],0)/n,my=pts.reduce((a,p)=>a+p[1],0)/n,sxx=pts.reduce((a,p)=>a+(p[0]-mx)**2,0);if(sxx<1e-12)return null;const m=pts.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/sxx;return {m,b:my-m*mx}}
+const W_=svg=>svg.clientWidth||500,H_=svg=>svg.clientHeight||200;
+function boxSvg(x,y,w,h,col,lab){return `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="6" fill="${col}" stroke="#0c1726" stroke-width="2"/>`+(lab?`<text x="${x}" y="${y+5}" fill="#0c1726" font-size="13" font-weight="600" text-anchor="middle">${lab}</text>`:'')}
+const RC={w:'#60a5fa',a:'#fb7185',t:'#fb923c',l:'#2dd4bf',i:'#c4b5fd',g:'#facc15',n:'#4ade80'};
+const P=(cx,cy,r,th)=>[cx+r*Math.cos(th),cy-r*Math.sin(th)];
+function wheel(cx,cy,R,th,opt={}){let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#1c3354" stroke="${C.mute}" stroke-width="3"/>`;for(let k=0;k<6;k++){const [x,y]=P(cx,cy,R,th+k*Math.PI/3);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#41577a" stroke-width="2"/>`}
+  const [mx,my]=P(cx,cy,R,th);s+=`<line x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}" stroke="${opt.mark||C.coral}" stroke-width="3"/><circle cx="${mx}" cy="${my}" r="6" fill="${opt.mark||C.coral}"/><circle cx="${cx}" cy="${cy}" r="6" fill="${C.ink}"/>`;return s}
+function rotArc(cx,cy,r,th,col){if(Math.abs(th)<0.02)return '';const ccw=th>0;let s='';if(Math.abs(th)>2*Math.PI){s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="3"/>`;th=th%(2*Math.PI);if(Math.abs(th)<0.02)return s}
+  const [x0,y0]=P(cx,cy,r,0),[x1,y1]=P(cx,cy,r,th);return s+`<path d="M${x0},${y0} A${r},${r} 0 ${Math.abs(th)>Math.PI?1:0} ${ccw?0:1} ${x1},${y1}" fill="none" stroke="${col}" stroke-width="3"/>`}
+
+/* ---------- progress & locks ---------- */
+let done=new Set(store.get('k5done',[])),unl=new Set(store.get('k5unl',[]));
+const names=['Angular position','Angular velocity & acceleration','Linear ↔ angular','Torque','Rotational inertia','Seesaw equilibrium','Static equilibrium','τ = Iα'];
+function refresh(){
+  $$('.station').forEach(s=>{const i=+s.dataset.st;s.classList.toggle('complete',done.has(i));s.classList.toggle('locked',i>1&&!done.has(i-1)&&!unl.has(i)&&!done.has(i))});
+  $('#roadmap').innerHTML=names.map((n,k)=>{const i=k+1,lk=i>1&&!done.has(i-1)&&!unl.has(i)&&!done.has(i);return `<a class="rm ${done.has(i)?'done':''} ${lk?'lock':''}" href="#s${i}"><span class="dot">${done.has(i)?'✓':i}</span><span>${n}</span></a>`}).join('')+`<a class="rm" href="#mastery"><span class="dot">★</span><span>Mastery check</span></a>`;
+  requestAnimationFrame(redrawAll)}
+function complete(i){if(!done.has(i)){done.add(i);store.set('k5done',[...done]);refresh()}}
+$$('.station .unlock').forEach(b=>b.addEventListener('click',()=>{const i=+b.closest('.station').dataset.st;unl.add(i);store.set('k5unl',[...unl]);refresh()}));
+
+/* ---------- hero ---------- */
+{const svg=$('#heroSvg');let t0=null;
+ function hero(ts){if(t0==null)t0=ts;let t=((ts-t0)/1000)%8;if(reduce)t=2;const th=0.8*t,cx=170,cy=150,R=110;let s=`<text x="20" y="26" fill="${C.mute}" font-size="14">Same angle for every point. Different distance travelled.</text>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#1c3354" stroke="${C.mute}" stroke-width="3"/>`;[[R*.33,C.teal],[R*.66,C.violet],[R,C.coral]].forEach(([r,c])=>{s+=rotArc(cx,cy,r,th,c);const [x,y]=P(cx,cy,r,th);s+=`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`});
+  const [x,y]=P(cx,cy,R,th);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${C.ink}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="5" fill="${C.ink}"/>`;
+  const bx=330;s+=`<rect x="${bx}" y="60" width="210" height="190" rx="12" fill="#0d1d33" stroke="${C.line}"/><text x="${bx+16}" y="88" fill="${C.ink}" font-size="14">θ = ${f(th%(2*Math.PI),2)} rad (this turn)</text>`;
+  [[.33,C.teal,'inner'],[.66,C.violet,'middle'],[1,C.coral,'rim']].forEach(([k,c,l],i)=>{s+=`<text x="${bx+16}" y="${122+i*34}" fill="${c}" font-size="13">${l}: s = ${f(k,2)}R·θ</text><rect x="${bx+16}" y="${128+i*34}" width="${k*170}" height="6" rx="3" fill="${c}"/>`});
+  svg.innerHTML=s;if(!reduce)requestAnimationFrame(hero)}
+ requestAnimationFrame(hero);}
+$$('#hookPoll .btn').forEach(b=>b.addEventListener('click',()=>{$$('#hookPoll .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');store.set('k5poll',b.dataset.p);
+  $('#hookOut').textContent=b.dataset.p==='a'?'Correct: biggest lever arm and the whole force perpendicular. Station 4 shows the numbers.':b.dataset.p==='c'?'A force pointing at the hinge gives zero torque: the door does not turn at all. Test it in Station 4.':'It turns, but only half as fast as pushing at the handle. Station 4 shows why.'}));
+
+/* ---------- S1 angle ---------- */
+function aDraw(){const deg=+$('#aT').value,th=deg*Math.PI/180,Rm=0.5;$('#aTo').textContent=deg+'°';const svg=$('#aSvg'),W=W_(svg),H=H_(svg),cx=W/2,cy=H/2,R=Math.min(W,H)*.4;let s='';
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#1c3354" stroke="${C.mute}" stroke-width="3"/>`;const pts=[[1/3,C.teal],[2/3,C.violet],[1,C.coral]];
+  pts.forEach(([k,c])=>{s+=`<circle cx="${cx+k*R}" cy="${cy}" r="4" fill="${c}" opacity=".4"/>`+rotArc(cx,cy,k*R,th,c)});
+  if($('#aRad').checked){const [x1,y1]=P(cx,cy,R,1);s+=`<path d="M${cx},${cy} L${cx+R},${cy} A${R},${R} 0 0 0 ${x1},${y1} Z" fill="${C.teal}" fill-opacity=".2" stroke="${C.teal}"/><text x="${cx+R*.55}" y="${cy-R*.2}" fill="${C.teal}" font-size="12">1 rad: arc = radius</text>`}
+  const [ex,ey]=P(cx,cy,R,th);s+=`<line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="${C.dim}" stroke-dasharray="4 4"/><line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="${C.ink}" stroke-width="2"/>`;
+  pts.forEach(([k,c])=>{const [x,y]=P(cx,cy,k*R,th);s+=`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`});s+=`<circle cx="${cx}" cy="${cy}" r="5" fill="${C.ink}"/><text x="${W-8}" y="${H-8}" fill="${C.dim}" font-size="11" text-anchor="end">${deg>=0?'CCW (+)':'CW (−)'}</text>`;svg.innerHTML=s;
+  $('#aTab').innerHTML=`<thead><tr><th>Point</th><th class="r">r</th><th class="r">θ</th><th class="r">arc s = rθ</th></tr></thead><tbody>`+pts.map(([k,c],i)=>`<tr><td style="color:${c}">${['inner','middle','rim'][i]}</td><td class="r">${f(k*Rm,2)} m</td><td class="r">${f(th,2)} rad</td><td class="r">${f(Math.abs(k*Rm*th),2)} m</td></tr>`).join('')+`</tbody><caption class="small mute" style="caption-side:bottom;text-align:left;padding-top:6px">${deg}° = ${f(th,3)} rad = ${f(deg/360,3)} rev. Same θ for all three points; arc length grows with r.</caption>`}
+['#aT','#aRad'].forEach(id=>$(id).addEventListener('input',aDraw));
+
+/* ---------- S2 spin ---------- */
+let wt=0,wRun=false;
+function wDraw(){const w0=+$('#wW0').value,a=+$('#wA').value,th=w0*wt+.5*a*wt*wt,w=w0+a*wt;$('#wW0o').textContent=sf(w0)+' rad/s';$('#wAo').textContent=sf(a,2)+' rad/s²';
+  $('#wT').textContent=f(wt,1)+' s';$('#wTh').textContent=sf(th,2)+' rad';$('#wW').textContent=sf(w,2)+' rad/s';$('#wAa').textContent=sf(a,2)+' rad/s²';
+  const svg=$('#wSvg'),W=W_(svg),H=H_(svg),cx=W/2,cy=H/2+6,R=Math.min(W,H)*.38;let s=wheel(cx,cy,R,th);
+  if(Math.abs(w)>.05){const r2=R+16,dir=Math.sign(w),span=Math.min(1.4,Math.abs(w)*.3),a0=th+0.3,a1=a0+dir*span,[x0,y0]=P(cx,cy,r2,a0),[x1,y1]=P(cx,cy,r2,a1);s+=`<path d="M${x0},${y0} A${r2},${r2} 0 0 ${dir>0?0:1} ${x1},${y1}" fill="none" stroke="${RC.w}" stroke-width="3"/><circle cx="${x1}" cy="${y1}" r="5" fill="${RC.w}"/><text x="${x1}" y="${y1-8}" fill="${RC.w}" font-size="12">ω</text>`}
+  svg.innerHTML=s;graph($('#wGt'),{T:6,f:t=>w0*t+.5*a*t*t,tc:wt,ylab:'θ (rad)',color:C.ink});graph($('#wGw'),{T:6,f:t=>w0+a*t,tc:wt,ylab:'ω (rad/s)',color:RC.w,shade:true,posCol:C.teal});
+  $('#wOut').innerHTML=a===0?'α = 0: constant ω, so θ grows steadily (straight θ–t line).':Math.sign(a)===Math.sign(w0)||w0===0?'ω and α have the same sign: the wheel spins faster and faster.':`ω and α have opposite signs: the wheel slows, stops at t = ${f(-w0/a,2)} s, then spins the other way.`}
+['#wW0','#wA'].forEach(id=>$(id).addEventListener('input',()=>{wt=0;wRun=false;wDraw()}));
+$('#wReset').addEventListener('click',()=>{wt=0;wRun=false;wDraw()});
+$('#wGo').addEventListener('click',()=>{if(wRun)return;wt=0;wRun=true;let last=null;const st=ts=>{if(!wRun)return;if(last==null)last=ts;wt=Math.min(6,wt+(ts-last)/1000);last=ts;wDraw();if(wt<6)requestAnimationFrame(st);else wRun=false};requestAnimationFrame(st)});
+
+/* ---------- S3 merry-go-round ---------- */
+let mgTh=0,mgLast=null;
+function mgFrame(ts){if(mgLast==null)mgLast=ts;mgTh+=+$('#mgW').value*Math.min(.05,(ts-mgLast)/1000);mgLast=ts;mgDraw();requestAnimationFrame(mgFrame)}
+function mgDraw(){const w=+$('#mgW').value;$('#mgWo').textContent=f(w,1)+' rad/s';const svg=$('#mgSvg'),W=W_(svg),H=H_(svg),cx=W/2,cy=H/2,R=Math.min(W,H)*.42,Rm=3;let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#1c3354" stroke="${C.mute}" stroke-width="3"/>`;
+  for(let k=0;k<8;k++){const [x,y]=P(cx,cy,R,mgTh+k*Math.PI/4);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#2c4570"/>`}
+  const rid=[[1,C.teal,0],[2,C.violet,2.1],[3,C.coral,4.2]];rid.forEach(([r,c,o])=>{const a=mgTh+o,[x,y]=P(cx,cy,r/Rm*R,a),v=r*w,tx=-Math.sin(a),ty=-Math.cos(a);s+=arr(x,y,x+tx*v*22,y+ty*v*22,c,'',3)+`<circle cx="${x}" cy="${y}" r="9" fill="${c}"/>`});
+  s+=`<circle cx="${cx}" cy="${cy}" r="5" fill="${C.ink}"/>`;svg.innerHTML=s;
+  $('#mgTab').innerHTML='<thead><tr><th>Rider</th><th class="r">r</th><th class="r">ω</th><th class="r">v = rω</th><th class="r">centripetal ω²r</th></tr></thead><tbody>'+rid.map(([r,c])=>`<tr><td style="color:${c}">●</td><td class="r">${r} m</td><td class="r">${f(w,1)} rad/s</td><td class="r">${f(r*w,1)} m/s</td><td class="r">${f(w*w*r,2)} m/s²</td></tr>`).join('')+'</tbody>'}
+
+/* ---------- S4 door ---------- */
+const dI=20*1*1/3;let dPhi=0,dRun=false;
+function dDraw(){const F=+$('#dF').value,r=+$('#dR').value,ang=+$('#dA').value,th=ang*Math.PI/180,tau=r*F*Math.sin(th),al=tau/dI;$('#dFo').textContent=F+' N';$('#dRo').textContent=f(r,2)+' m';$('#dAo').textContent=ang+'°';
+  $('#dLa').textContent=f(r*Math.sin(th),2)+' m';$('#dTau').textContent=f(tau,1)+' N·m';$('#dAl').textContent=f(al,2)+' rad/s²';
+  const svg=$('#dSvg'),W=W_(svg),H=H_(svg),hx=W*.16,hy=H*.72,L=Math.min(W*.62,H*.75);const dir=-dPhi;// door opens CCW (upward in view)
+  const ex=hx+L*Math.cos(dPhi),ey=hy-L*Math.sin(dPhi);let s=`<line x1="${hx-30}" y1="${hy}" x2="${hx}" y2="${hy}" stroke="#64748b" stroke-width="8"/><line x1="${hx+L}" y1="${hy}" x2="${hx+L+30}" y2="${hy}" stroke="#64748b" stroke-width="8"/>`;
+  s+=`<path d="M${hx+L},${hy} A${L},${L} 0 0 0 ${hx},${hy-L}" fill="none" stroke="${C.line}" stroke-dasharray="4 6"/>`;
+  s+=`<line x1="${hx}" y1="${hy}" x2="${ex}" y2="${ey}" stroke="#b7844f" stroke-width="10" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="7" fill="${C.ink}"/><text x="${hx-10}" y="${hy+22}" fill="${C.mute}" font-size="11" text-anchor="middle">hinge</text>`;
+  // point of application and force (angle th measured from the door direction (r vector), CCW positive)
+  const px=hx+r*L*Math.cos(dPhi),py=hy-r*L*Math.sin(dPhi),fa=dPhi+th,sc=3.2,fx=px+Math.cos(fa)*F*sc,fy=py-Math.sin(fa)*F*sc;
+  // line of action and lever arm
+  if(F>0){const ux=Math.cos(fa),uy=-Math.sin(fa);s+=`<line x1="${px-ux*400}" y1="${py-uy*400}" x2="${px+ux*400}" y2="${py+uy*400}" stroke="${C.dim}" stroke-dasharray="3 5"/>`;
+    const t=(hx-px)*ux+(hy-py)*uy,fx0=px+ux*t,fy0=py+uy*t;s+=`<line x1="${hx}" y1="${hy}" x2="${fx0}" y2="${fy0}" stroke="${RC.l}" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${(hx+fx0)/2-8}" y="${(hy+fy0)/2-4}" fill="${RC.l}" font-size="12" text-anchor="end">r⊥</text>`;
+    const Fp=F*Math.sin(th),Fa=F*Math.cos(th),pa=dPhi+Math.PI/2;s+=arr(px,py,px+Math.cos(pa)*Fp*sc,py-Math.sin(pa)*Fp*sc,RC.t,'F⊥',2,true)+arr(px,py,px+Math.cos(dPhi)*Fa*sc,py-Math.sin(dPhi)*Fa*sc,C.dim,'F∥',2,true)}
+  s+=arr(px,py,fx,fy,C.ink,'F',3.5)+`<circle cx="${px}" cy="${py}" r="5" fill="${C.ink}"/>`;svg.innerHTML=s;
+  $('#dOut').innerHTML=Math.abs(tau)<1e-6?'<b>Zero torque.</b> The line of action passes through the hinge (or F = 0, or r = 0). The door will not turn, however hard you push.':`τ = rF sin θ = ${f(r,2)} × ${F} × sin ${ang}° = <b class="rt">${f(tau,1)} N·m</b>. Door: I = ⅓ML² = ${f(dI,2)} kg·m², so α = ${f(al,2)} rad/s². Pushing at the handle, perpendicular, would give ${f(F,1)} N·m.`}
+['#dF','#dR','#dA'].forEach(id=>$(id).addEventListener('input',()=>{dRun=false;dPhi=0;dDraw()}));
+$('#dReset').addEventListener('click',()=>{dRun=false;dPhi=0;dDraw()});
+$('#dGo').addEventListener('click',()=>{if(dRun)return;dPhi=0;dRun=true;const al=+$('#dR').value*+$('#dF').value*Math.sin(+$('#dA').value*Math.PI/180)/dI;let t=0,last=null;const st=ts=>{if(!dRun)return;if(last==null)last=ts;t=Math.min(1,t+(ts-last)/1000);last=ts;dPhi=Math.max(0,Math.min(Math.PI/2,.5*al*t*t));dDraw();if(t<1)requestAnimationFrame(st);else{dRun=false;$('#dOut').innerHTML+=`<br>After 1 s the door has turned ${f(dPhi*180/Math.PI,0)}°${dPhi>=Math.PI/2-1e-6?' (fully open)':''}.`}};requestAnimationFrame(st)});
+
+/* ---------- S5 inertia ---------- */
+let rn=2,rt=0,rRun=false;const rHub=0.01;
+$$('[data-rn]').forEach(b=>b.addEventListener('click',()=>{rn=+b.dataset.rn;$$('[data-rn]').forEach(x=>x.classList.toggle('on',x===b));rt=0;rRun=false;rDraw()}));
+function rDraw(){const r=+$('#rR').value,m=+$('#rM').value,tq=+$('#rTq').value,I=rn*m*r*r+rHub,al=tq/I;$('#rRo').textContent=f(r,2)+' m';$('#rMo').textContent=f(m,1)+' kg';$('#rTqo').textContent=f(tq,1)+' N·m';
+  $('#rI').textContent=f(I,3)+' kg·m²';$('#rA').textContent=f(al,1)+' rad/s²';$('#rW').textContent=f(al*3,1)+' rad/s';
+  const th=.5*al*rt*rt,svg=$('#rSvg'),W=W_(svg),H=H_(svg),cx=W/2,cy=H/2,sc=Math.min(W,H)*.42/0.5;let s=`<circle cx="${cx}" cy="${cy}" r="${0.5*sc}" fill="none" stroke="${C.line}" stroke-dasharray="3 6"/>`;
+  for(let k=0;k<rn;k++){const a=th+k*2*Math.PI/rn,[x,y]=P(cx,cy,r*sc,a),[xe,ye]=P(cx,cy,0.5*sc,a);s+=`<line x1="${cx}" y1="${cy}" x2="${xe}" y2="${ye}" stroke="#64748b" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${8+m*4}" fill="${RC.i}"/>`}
+  s+=`<circle cx="${cx}" cy="${cy}" r="12" fill="#94a3b8"/>`;const r2=24,[x0,y0]=P(cx,cy,r2,th+.4),[x1,y1]=P(cx,cy,r2,th+1.6);s+=`<path d="M${x0},${y0} A${r2},${r2} 0 0 0 ${x1},${y1}" fill="none" stroke="${RC.t}" stroke-width="3"/><circle cx="${x1}" cy="${y1}" r="4" fill="${RC.t}"/>`;
+  s+=`<text x="10" y="20" fill="${C.mute}" font-size="12">t = ${f(rt,1)} s · ω = ${f(al*rt,1)} rad/s</text>`;svg.innerHTML=s;
+  $('#rOut').innerHTML=`I = ${rn} × ${f(m,1)} × ${f(r,2)}² + hub ${rHub} = <b class="ri">${f(I,3)} kg·m²</b>. Try doubling r: I becomes about 4×, so α drops to about ¼.`}
+['#rR','#rM','#rTq'].forEach(id=>$(id).addEventListener('input',()=>{rt=0;rRun=false;rDraw()}));
+$('#rGo').addEventListener('click',()=>{if(rRun)return;rt=0;rRun=true;let last=null;const st=ts=>{if(!rRun)return;if(last==null)last=ts;rt=Math.min(3,rt+(ts-last)/1000);last=ts;rDraw();if(rt<3)requestAnimationFrame(st);else rRun=false};requestAnimationFrame(st)});
+function paDraw(){const d=+$('#paD').value,M=2,L=1,Icm=M*L*L/12,I=Icm+M*d*d;$('#paDo').textContent=f(d,2)+' m';
+  plotPts($('#paSvg'),{series:[{pts:Array.from({length:51},(_,i)=>{const x=i/100;return [x,Icm+M*x*x]}),col:RC.i,line:true},{pts:[[d,I]],col:C.ink,dots:true}],xmin:0,xmax:.5,ymin:0,ymax:.7,xlab:'d (m)',ylab:'I (kg·m²)'});
+  $('#paOut').innerHTML=`I = ¹⁄₁₂(2.0)(1.0)² + 2.0 × ${f(d,2)}² = ${f(Icm,3)} + ${f(M*d*d,3)} = <b class="ri">${f(I,3)} kg·m²</b>.`+(d===0.5?' At the end: ⅓ML² = 0.667 ✓, four times the centre value.':'')}
+$('#paD').addEventListener('input',paDraw);
+
+/* ---------- S6 seesaw ---------- */
+let ssTilt=0,ssLast=null,ssChal=null;
+function ssPhys(){const m1=+$('#ssM1').value,x1=-$('#ssX1').value,m2=+$('#ssM2').value,x2=+$('#ssX2').value,p=+$('#ssP').value,pl=$('#ssPl').checked?20:0;
+  const items=[[m1,x1],[m2,x2]].concat(pl?[[pl,0]]:[]);let ccw=0,cw=0;items.forEach(([m,x])=>{const t=m*G*(x-p);if(t<0)ccw+=-t;else cw+=t});return {m1,x1,m2,x2,p,pl,ccw,cw,net:ccw-cw,N:(m1+m2+pl)*G}}
+function ssFrame(ts){if(ssLast==null)ssLast=ts;const dt=Math.min(.05,(ts-ssLast)/1000);ssLast=ts;const q=ssPhys(),target=Math.abs(q.net)<1?0:Math.sign(q.net)*0.2;ssTilt+=(target-ssTilt)*Math.min(1,dt*3);ssDraw(q);requestAnimationFrame(ssFrame)}
+function ssDraw(q=ssPhys()){$('#ssM1o').textContent=q.m1+' kg';$('#ssM2o').textContent=q.m2+' kg';$('#ssX1o').textContent=f(-q.x1,2)+' m';$('#ssX2o').textContent=f(q.x2,2)+' m';$('#ssPo').textContent=sf(q.p,2)+' m';
+  $('#ssCCW').textContent=f(q.ccw,0)+' N·m';$('#ssCW').textContent=f(q.cw,0)+' N·m';$('#ssNet').innerHTML=Math.abs(q.net)<1?'<span class="ok">0 (balanced)</span>':`<span class="bad">${f(Math.abs(q.net),0)} N·m ${q.net>0?'CCW':'CW'}</span>`;$('#ssN').textContent=f(q.N,0)+' N';
+  const svg=$('#ssSvg'),W=W_(svg),H=H_(svg),sc=(W-40)/4.4,cx=W/2+q.p*sc,cy=H*.62;let s=`<polygon points="${cx},${cy} ${cx-18},${cy+46} ${cx+18},${cy+46}" fill="#64748b"/><rect x="0" y="${cy+46}" width="${W}" height="6" fill="#24406a"/>`;
+  const deg=ssTilt*180/Math.PI;s+=`<g transform="rotate(${-deg} ${cx} ${cy})"><rect x="${W/2-2*sc}" y="${cy-7}" width="${4*sc}" height="10" rx="4" fill="#b7844f"/>`;
+  [[q.m1,q.x1,C.teal],[q.m2,q.x2,C.violet]].forEach(([m,x,c])=>{const X=W/2+x*sc,h=20+m*.6;s+=`<rect x="${X-9}" y="${cy-7-h}" width="18" height="${h}" rx="6" fill="${c}"/><circle cx="${X}" cy="${cy-7-h-9}" r="9" fill="${c}"/>`});s+=`</g>`;
+  const rp=x=>{const dx=W/2+x*sc-cx;return [cx+dx*Math.cos(ssTilt),cy-dx*Math.sin(ssTilt)]};[[q.m1,q.x1],[q.m2,q.x2]].forEach(([m,x])=>{const [px,py]=rp(x);s+=arr(px,py+5,px,py+5+m*1.1,RC.g,'',2.5)});
+  if(q.pl){const [px,py]=rp(0);s+=arr(px,py+3,px,py+3+q.pl*1.1,RC.g,'',2,true)}s+=arr(cx,cy+46,cx,cy+46-Math.min(90,q.N*.08),RC.n,'',3);
+  s+=`<text x="${W/2-2*sc}" y="20" fill="${C.mute}" font-size="11.5">CCW (left down)</text><text x="${W/2+2*sc}" y="20" fill="${C.mute}" font-size="11.5" text-anchor="end">CW (right down)</text>`;svg.innerHTML=s;
+  $('#ssOut').innerHTML=`Left: ${q.m1} × 10 × ${f(-q.x1+q.p,2)} = ${f(q.m1*G*(q.p-q.x1),0)} N·m CCW. Right: ${q.m2} × 10 × ${f(q.x2-q.p,2)} = ${f(q.m2*G*(q.x2-q.p),0)} N·m CW.`+(q.pl&&q.p!==0?` Plank: 200 N at ${f(Math.abs(q.p),2)} m from the pivot = ${f(200*Math.abs(q.p),0)} N·m ${q.p>0?'CCW':'CW'}.`:'');
+  if(ssChal&&q.m1===ssChal[0]&&-q.x1===ssChal[1]&&q.m2===ssChal[2]&&Math.abs(q.net)<1&&!q.pl&&q.p===0)$('#ssChalOut').innerHTML=`<span class="ok"><b>Balanced!</b></span> ${ssChal[0]} × ${ssChal[1]} = ${ssChal[2]} × ${f(q.x2,2)}.`}
+$('#ssChal').addEventListener('click',()=>{const L=[[30,2,40],[20,1.5,30],[45,1,30],[25,2,50],[35,1.6,40],[50,1.2,40]];ssChal=L[Math.floor(Math.random()*L.length)];$('#ssM1').value=ssChal[0];$('#ssX1').value=ssChal[1];$('#ssM2').value=ssChal[2];$('#ssX2').value=0.5;$('#ssP').value=0;$('#ssPl').checked=false;
+  $('#ssChalOut').innerHTML=`A ${ssChal[0]} kg child sits ${ssChal[1]} m left of the pivot. Where must the ${ssChal[2]} kg child sit? Predict with m₁d₁ = m₂d₂, then move the right child.`;ssDraw()});
+['#ssM1','#ssX1','#ssM2','#ssX2','#ssP','#ssPl'].forEach(id=>$(id).addEventListener('input',()=>ssDraw()));
+function cpDraw(){const svg=$('#cpSvg'),W=W_(svg),H=H_(svg),a=W*.25,b=W*.75,y=H/2;let s=`<rect x="${a-60}" y="${y-6}" width="120" height="12" rx="4" fill="#b7844f"/><circle cx="${a}" cy="${y}" r="4" fill="${C.ink}"/>`+arr(a-56,y,a-56,y-38,C.ink,'F',3)+arr(a+56,y,a+56,y+34,C.ink,'',3)+`<text x="${a+66}" y="${y+30}" fill="${C.ink}" font-size="12.5">F</text>`;
+  s+=`<path d="M${a-30},${y-30} A42,42 0 0 0 ${a-30},${y+30}" fill="none" stroke="${RC.t}" stroke-width="2.5"/><text x="${a}" y="${H-6}" fill="${C.mute}" font-size="11.5" text-anchor="middle">ΣF = 0, Στ ≠ 0 → spins</text>`;
+  s+=`<rect x="${b-60}" y="${y-6}" width="120" height="12" rx="4" fill="#b7844f"/><circle cx="${b}" cy="${y}" r="4" fill="${C.ink}"/>`+arr(b,y,b+60,y,C.ink,'F',3)+`<text x="${b}" y="${H-6}" fill="${C.mute}" font-size="11.5" text-anchor="middle">Στ = 0, ΣF ≠ 0 → slides</text>`;svg.innerHTML=s}
+
+/* ---------- S7 plank ---------- */
+function pkPhys(){const xp=+$('#pkX').value,m=+$('#pkM').value,xA=0.5,xB=+$('#pkB').value,Wp=m*G,Wb=200,Wt=Wp+Wb;const NB=(Wp*(xp-xA)+Wb*(2-xA))/(xB-xA),NA=Wt-NB;return {xp,m,xA,xB,Wp,Wb,Wt,NA,NB,tip:NA<-1e-9?'B':NB<-1e-9?'A':''}}
+function pkDraw(){const q=pkPhys();$('#pkXo').textContent=f(q.xp,2)+' m';$('#pkMo').textContent=q.m+' kg';$('#pkBo').textContent=f(q.xB,1)+' m';$('#pkW').textContent=f(q.Wt,0)+' N';
+  $('#pkA').textContent=q.tip?(q.tip==='B'?'0 N (lifts off)':'not in equilibrium'):f(q.NA,0)+' N';$('#pkFB').textContent=q.tip?(q.tip==='A'?'0 N (lifts off)':'not in equilibrium'):f(q.NB,0)+' N';
+  const svg=$('#pkSvg'),W=W_(svg),H=H_(svg),sc=(W-40)/4,X=x=>20+x*sc,y=H*.5;let rot=0,cxr=0;if(q.tip==='B'){rot=8;cxr=X(q.xB)}if(q.tip==='A'){rot=-8;cxr=X(q.xA)}
+  let s=`<rect x="0" y="${y+52}" width="${W}" height="6" fill="#24406a"/>`;[[q.xA,'A'],[q.xB,'B']].forEach(([x,l])=>{s+=`<polygon points="${X(x)},${y+8} ${X(x)-14},${y+52} ${X(x)+14},${y+52}" fill="#64748b"/><text x="${X(x)}" y="${y+72}" fill="${C.mute}" font-size="12" text-anchor="middle">${l}</text>`});
+  s+=`<g transform="rotate(${rot} ${cxr} ${y+6})"><rect x="${X(0)}" y="${y-2}" width="${4*sc}" height="10" rx="3" fill="#b7844f"/>`;const ph=36+q.m*.3;s+=`<rect x="${X(q.xp)-8}" y="${y-2-ph}" width="16" height="${ph}" rx="6" fill="${C.teal}"/><circle cx="${X(q.xp)}" cy="${y-2-ph-9}" r="8" fill="${C.teal}"/>`;
+  const k=.07;s+=arr(X(q.xp),y+8,X(q.xp),y+8+q.Wp*k,RC.g,'',2.5)+arr(X(2),y+8,X(2),y+8+q.Wb*k,RC.g,'',2.5,true)+`</g>`;
+  if(!q.tip){s+=arr(X(q.xA)-18,y+8+Math.max(0,q.NA)*k,X(q.xA)-18,y+8,RC.n,'',2.5)+arr(X(q.xB)+18,y+8+Math.max(0,q.NB)*k,X(q.xB)+18,y+8,RC.n,'',2.5)}
+  s+=`<text x="10" y="18" fill="${C.mute}" font-size="11.5">yellow: weights (down, where they act) · green: support forces (up)</text>`;if(q.tip)s+=`<text x="${W/2}" y="38" fill="${C.coral}" font-size="15" text-anchor="middle">It tips about support ${q.tip==='B'?'B':'A'}!</text>`;svg.innerHTML=s;
+  const xmax=q.xB+200*(q.xB-2)/q.Wp;$('#pkOut').innerHTML=`Torques about A: F<sub>B</sub>(${f(q.xB-0.5,1)}) = ${f(q.Wp,0)}(${f(q.xp-0.5,2)}) + 200(1.5) → F<sub>B</sub> = ${f(q.NB,0)} N. Then F<sub>A</sub> = ${f(q.Wt,0)} − F<sub>B</sub> = ${f(q.NA,0)} N.`+
+   (q.tip?` <b class="bad">A support would have to pull down, which it cannot. The plank tips.</b>`:'')+` Farthest safe position on the right: where F<sub>A</sub> = 0, x = ${f(Math.min(4,xmax),2)} m${xmax>=4?' (beyond the end: always safe)':''}.`}
+['#pkX','#pkM','#pkB'].forEach(id=>$(id).addEventListener('input',pkDraw));
+
+/* ---------- S8 massive pulley ---------- */
+let mp={s:0,v:0,run:false,th:0};
+function mpPhys(){const m1=+$('#mpM1').value,m2=+$('#mpM2').value,M=+$('#mpM').value,R=+$('#mpR').value,a=m2*G/(m1+m2+M/2),T1=m1*a,T2=m2*(G-a);return {m1,m2,M,R,a,T1,T2,al:a/R,I:.5*M*R*R}}
+function mpDraw(){const p=mpPhys();$('#mpM1o').textContent=f(p.m1,1)+' kg';$('#mpM2o').textContent=f(p.m2,1)+' kg';$('#mpMo').textContent=f(p.M,1)+' kg';$('#mpRo').textContent=f(p.R,2)+' m';
+  $('#mpA').textContent=f(p.a,2)+' m/s²';$('#mpAl').textContent=f(p.al,1)+' rad/s²';$('#mpT1').textContent=f(p.T1,2)+' N';$('#mpT2').textContent=f(p.T2,2)+' N';
+  const svg=$('#mpSvg'),W=W_(svg),H=H_(svg),tx=W*.6,ty=H*.38,pr=14+p.R*120,sc=70,bx=Math.min(tx-40,W*.2+mp.s*sc),hy=Math.min(H-30,ty+pr+50+mp.s*sc);
+  let s=`<rect x="10" y="${ty}" width="${tx-10}" height="10" fill="#8b6b4a"/><rect x="${tx-18}" y="${ty+10}" width="8" height="${H-ty}" fill="#6b4f35"/>`;
+  const pcx=tx+pr*.2,pcy=ty-pr;s+=`<line x1="${bx+28}" y1="${ty-pr*2}" x2="${pcx}" y2="${ty-pr*2}" stroke="${C.violet}" stroke-width="2"/><line x1="${pcx+pr}" y1="${pcy}" x2="${pcx+pr}" y2="${hy-18}" stroke="${C.violet}" stroke-width="2"/>`;
+  s+=wheel(pcx,pcy,pr,-mp.th,{mark:RC.i});s+=boxSvg(bx,ty-18,56,36,C.teal,'m₁')+boxSvg(pcx+pr,hy,44,36,C.violet,'m₂');
+  s+=`<text x="${(bx+pcx)/2}" y="${ty-pr*2-8}" fill="${C.ink}" font-size="12" text-anchor="middle">T₁ = ${f(p.T1,1)} N</text><text x="${pcx+pr+8}" y="${(pcy+hy)/2}" fill="${C.ink}" font-size="12">T₂ = ${f(p.T2,1)} N</text>`;svg.innerHTML=s;
+  $('#mpOut').innerHTML=`a = m₂g/(m₁ + m₂ + ½M) = ${f(p.m2*G,1)}/${f(p.m1+p.m2+p.M/2,2)} = ${f(p.a,2)} m/s². Pulley check: (T₂ − T₁)R = ${f((p.T2-p.T1)*p.R,3)} N·m = Iα = ${f(p.I*p.al,3)} N·m ✓. `+(p.M===0?'With a massless pulley the tensions are equal (Unit 2).':`The pulley acts like an extra ½M = ${f(p.M/2,1)} kg of inertia. An ideal pulley would give ${f(p.m2*G/(p.m1+p.m2),2)} m/s².`)}
+function mpReset(){mp={s:0,v:0,run:false,th:0};mpDraw()}
+['#mpM1','#mpM2','#mpM','#mpR'].forEach(id=>$(id).addEventListener('input',mpReset));$('#mpReset').addEventListener('click',mpReset);
+$('#mpGo').addEventListener('click',()=>{if(mp.run)return;mp={s:0,v:0,run:true,th:0};let last=null;const st=ts=>{if(!mp.run)return;if(last==null)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;const p=mpPhys();mp.v+=p.a*dt;mp.s+=mp.v*dt;mp.th=mp.s/p.R;mpDraw();if(mp.s<1.6)requestAnimationFrame(st);else mp.run=false};requestAnimationFrame(st)});
+
+/* ---------- worked examples ---------- */
+const EX=[
+ {t:'Example 1 · Angular kinematics',p:'A wheel of radius 0.30 m starts from rest with α = 2.0 rad/s² for 5.0 s. Find its final ω, the angle turned (in rad and revolutions), and the speed of a point on the rim.',s:[
+  '<b class="k">Same as Unit 1:</b> ω₀ = 0, α = 2.0 rad/s², t = 5.0 s.',
+  '<b class="k">ω:</b> ω = ω₀ + αt = 0 + 2.0(5.0) = <b>10 rad/s</b>.',
+  '<b class="k">θ:</b> θ = ½αt² = ½(2.0)(25) = <b>25 rad</b> = 25/2π ≈ <b>4.0 rev</b>.',
+  '<b class="k">Rim speed:</b> v = rω = 0.30 × 10 = <b>3.0 m/s</b>. A point halfway out moves at 1.5 m/s with the same ω.']},
+ {t:'Example 2 · Torque at an angle',p:'You pull on the end of a 0.25 m spanner with 40 N, at 60° to the spanner handle. Find the torque, and compare with pulling perpendicular.',s:[
+  '<b class="k">Identify:</b> r = 0.25 m (axis to point of application), F = 40 N, θ = 60° between r and F.',
+  '<b class="k">Torque:</b> τ = rF sin θ = 0.25 × 40 × 0.866 ≈ <b>8.7 N·m</b>.',
+  '<b class="k">Perpendicular:</b> τ = 0.25 × 40 = 10 N·m: the maximum for this force and spanner.',
+  '<b class="k">Lever-arm view:</b> r⊥ = 0.25 sin 60° ≈ 0.217 m; τ = 40 × 0.217 ≈ 8.7 N·m ✓. Same answer, two pictures.']},
+ {t:'Example 3 · Balancing a seesaw',p:'A 30 kg child sits 2.0 m left of the pivot of a uniform seesaw balanced at its centre. Where must a 40 kg child sit? What force does the pivot exert?',s:[
+  '<b class="k">Pivot at the support:</b> the plank\'s weight acts at the pivot (zero torque); the pivot force has zero torque too.',
+  '<b class="k">Στ = 0:</b> 30(10)(2.0) = 40(10)d → <b>d = 1.5 m</b> right of the pivot.',
+  '<b class="k">ΣF = 0:</b> the pivot pushes up with the total weight of the children and plank: 700 N + plank weight.',
+  '<b class="k">Check:</b> heavier child closer ✓. Note g cancels: balance depends only on m × d.']},
+ {t:'Example 4 · Will the plank tip? (AP style)',p:'A uniform 4.0 m, 20 kg plank rests on supports at x = 0 and x = 3.0 m. A 60 kg person walks out toward the overhanging end. How far can she go before the plank tips?',s:[
+  '<b class="k">Tipping condition:</b> the plank is about to rotate about the right support (x = 3.0 m), so the left support force becomes zero.',
+  '<b class="k">Pivot at x = 3.0 m:</b> the plank\'s weight (200 N at x = 2.0 m) gives a CCW torque 200 × 1.0 = 200 N·m. The person (600 N at distance d past the support) gives a CW torque 600d.',
+  '<b class="k">Balance:</b> 600d = 200 → d = 0.33 m. She can reach <b>x = 3.33 m</b>, not the end of the plank.',
+  '<b class="k">At x = 3.5 m:</b> torques about x = 0 would give F<sub>right</sub> = (200 × 2.0 + 600 × 3.5)/3.0 ≈ 833 N, and F<sub>left</sub> = 800 − 833 = −33 N: impossible, so it tips. Station 7 lets you see it.']},
+ {t:'Example 5 · Massive pulley (rotational dynamics)',p:'A 2.0 kg block hangs from a string wrapped around a solid-disk pulley (mass 4.0 kg, radius 0.10 m) on a frictionless axle. Find the block\'s acceleration, the tension and the pulley\'s α.',s:[
+  '<b class="k">Block (down +):</b> mg − T = ma → 20 − T = 2.0a.',
+  '<b class="k">Pulley:</b> I = ½MR² = ½(4.0)(0.010) = 0.020 kg·m². TR = Iα and α = a/R → T = Ia/R² = 2.0a.',
+  '<b class="k">Combine:</b> 20 − 2.0a = 2.0a → <b>a = 5.0 m/s²</b>; T = <b>10 N</b>; α = a/R = <b>50 rad/s²</b>.',
+  '<b class="k">Check:</b> τ = TR = 1.0 N·m = Iα = 0.020 × 50 ✓. With a massless pulley the block would be in free fall (a = g); the pulley\'s inertia halves it.']}
+];
+$('#exList').innerHTML=EX.map((e,i)=>`<div class="card"><h3>${e.t}</h3><p>${e.p}</p><div class="steps" id="ex${i}">${e.s.map(x=>`<div class="st">${x}</div>`).join('')}</div><div class="row"><button class="btn pri" data-steps="ex${i}">Next step</button><button class="btn" data-all="ex${i}">Show all</button></div></div>`).join('');
+$$('[data-steps]').forEach(b=>b.addEventListener('click',()=>{const n=$('#'+b.dataset.steps).querySelector('.st:not(.show)');if(n)n.classList.add('show');if(!$('#'+b.dataset.steps).querySelector('.st:not(.show)')){b.disabled=true;b.textContent='All steps shown'}}));
+$$('[data-all]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.all).querySelectorAll('.st').forEach(s=>s.classList.add('show'));const nb=document.querySelector(`[data-steps="${b.dataset.all}"]`);nb.disabled=true;nb.textContent='All steps shown'}));
+
+/* ---------- misconceptions ---------- */
+const MY=[
+ ['"Torque depends only on how hard you push."','Force is the familiar quantity.','Torque also depends on where the force acts and its direction relative to r.','τ = rF sin θ. A force through the axis gives zero torque.','Door push contest; Station 4 with θ = 0°.'],
+ ['"All points on a spinning object move at the same speed."','"It is all one object."','Same ω for every point, but v = rω grows with distance from the axis.','Outer points travel farther per turn, so they move faster.','Marching band turning a corner: the outside marchers must run.'],
+ ['"Rotational inertia depends only on mass."','Mass is inertia in Unit 2.','I = Σmr²: distribution matters, with r squared.','Same mass, farther out → much larger I.','Two rods with weights at the ends vs the middle; Station 5 rotor.'],
+ ['"If the net force is zero, the object cannot rotate."','Unit 2 says ΣF = 0 means no change in motion.','That is translational equilibrium only. A couple has ΣF = 0 but Στ ≠ 0.','Rotational and translational equilibrium are independent conditions.','Station 6 couple diagram; turn a steering wheel with two hands.'],
+ ['"A seesaw balances when both sides have equal weight."','Symmetry thinking.','It balances when the torques are equal: m₁d₁ = m₂d₂.','A light child far out can balance a heavy child close in.','Meter-stick balance with unequal masses.'],
+ ['"Degrees work fine in v = rω."','Degrees are familiar.','s = rθ defines the radian; other units need conversion factors.','Always use radians (and rad/s) in linear–angular links.','Compute v = rω with ω in degrees/s: the absurd result is memorable.'],
+ ['"Torque and work are the same thing because both are N·m."','Same units.','Work uses the component of F along the displacement; torque uses the component perpendicular to r.','Torque is written in N·m, energy in joules.','Compare pushing a door at the handle (torque) with lifting it (work).'],
+ ['"The tension is the same on both sides of every pulley."','Unit 2 used ideal pulleys.','A pulley with mass needs a net torque to accelerate: T₂ ≠ T₁.','(T₂ − T₁)R = Iα. Equal only if I = 0 or α = 0.','Station 8: set M to zero, then increase it.'],
+ ['"The centre of gravity is always at the geometric centre."','Most simple objects are symmetric.','It is at the mass-weighted average position.','A hammer balances near its head, not at the middle of the handle.','Balance a hammer or a baseball bat on a finger.']
+];
+$('#mythList').innerHTML=MY.map(m=>`<details class="myth"><summary>${m[0]}</summary><div class="lab">What students think and why</div><p>${m[1]}</p><div class="lab">Why that is incorrect</div><p>${m[2]}</p><div class="lab">The correct physics</div><p class="tx" style="font-weight:400">${m[3]}</p><div class="lab">How to address it in class</div><p>${m[4]}</p></details>`).join('');
+
+/* ---------- checkpoints ---------- */
+const CP={
+ 1:{h:'Checkpoint 1',q:'A wheel turns through 90°. Point A is 0.10 m from the axis and point B is 0.30 m from the axis. Which is true?',o:[['Both turn through π/2 rad; B travels 3 times as far as A',1,'Same angle for every point of a rigid object; arc s = rθ is proportional to r.'],['B turns through a larger angle',0,'All points of a rigid object share the same angle.'],['Both travel the same distance',0,'B is on a bigger circle.'],['A travels farther because it is closer to the axis',0,'s = rθ: smaller r, shorter arc.']]},
+ 2:{h:'Checkpoint 2',q:'A fan spinning CCW at 20 rad/s is switched off and slows uniformly to rest in 10 s. What is its angular acceleration?',o:[['−2.0 rad/s² (opposite to the spin)',1,'α = Δω/Δt = (0 − 20)/10 = −2.0 rad/s². Opposite signs of ω and α → slowing down.'],['+2.0 rad/s²',0,'The spin rate decreases, so α is opposite to ω.'],['0, because it is slowing down at a steady rate',0,'Steady change still means non-zero α.'],['−200 rad/s²',0,'Divide by time, do not multiply.']]},
+ 3:{h:'Checkpoint 3',q:'Two children ride a merry-go-round, one at 1 m and one at 3 m from the centre. Compare their angular velocities and speeds.',o:[['Same ω; the outer child is 3 times faster',1,'Every point of a rigid object has the same ω; v = rω.'],['The outer child has 3 times the ω',0,'They complete each turn together.'],['Same speed; the inner child has the larger ω',0,'They share ω, not v.'],['Same ω and same speed',0,'The outer child covers a larger circle in the same time.']]},
+ 4:{h:'Checkpoint 4',q:'You push on a door with the same force at the same point. In which direction is the torque largest?',o:[['Perpendicular to the door',1,'sin 90° = 1: the whole force turns the door and the lever arm is the full distance r.'],['At 45° to the door',0,'Only F sin 45° ≈ 0.71F turns it.'],['Along the door toward the hinge',0,'The line of action passes through the hinge: zero torque.'],['The direction does not matter',0,'τ = rF sin θ depends on θ.']]},
+ 5:{h:'Checkpoint 5',q:'Two masses on a light rod are moved from 0.2 m to 0.4 m from the axis. The same torque is applied. What happens to the angular acceleration?',o:[['It becomes one quarter',1,'I = Σmr²: doubling r gives 4× the I, so α = τ/I drops to ¼.'],['It halves',0,'I depends on r², not r.'],['It doubles',0,'Mass farther out makes it harder to spin.'],['It stays the same: the mass did not change',0,'Distribution matters for rotational inertia.']]},
+ 6:{h:'Checkpoint 6',q:'A 20 kg child sits 1.5 m from the pivot of a balanced seesaw. How far from the pivot does a 30 kg child sit on the other side?',o:[['1.0 m',1,'20 × 1.5 = 30 × d → d = 1.0 m.'],['1.5 m',0,'Equal distances need equal masses.'],['2.25 m',0,'The heavier child must be closer, not farther.'],['0.67 m',0,'Check: 20 × 1.5 = 30.']]},
+ 7:{h:'Checkpoint 7',q:'A person walks out along a plank toward the end that overhangs its right support. As the plank is about to tip, what is the force from the left support?',o:[['Zero',1,'At the moment of tipping, the plank is about to lift off the left support, so it no longer pushes.'],['Equal to the person\'s weight',0,'All the weight is now carried by the right support.'],['Half the total weight',0,'That is only true when the load is centred between the supports.'],['It pulls down',0,'A simple support can only push.']]},
+ 8:{h:'Checkpoint 8',q:'A hanging block is connected over a pulley that has mass (not ideal) to a block on a table. While they accelerate, how do the string tensions compare?',o:[['The hanging side has the larger tension',1,'A net torque is needed to speed up the pulley in the direction of motion: (T₂ − T₁)R = Iα > 0.'],['They are equal',0,'Only for a massless pulley.'],['The table side has the larger tension',0,'Then the pulley would spin up the wrong way.'],['Both are equal to the hanging block\'s weight',0,'The hanging block accelerates, so T₂ < m₂g.']]}
+};
+for(let i=1;i<=8;i++)ask($('#cp'+i),CP[i],'retry',()=>complete(i));
+
+/* ---------- practice ---------- */
+const PR=[
+ {h:'Q1 · Radians',q:'How many radians are in 3.0 revolutions?',a:18.85,tol:.01,d:1,u:'rad',x:'3.0 × 2π ≈ 18.8 rad.'},
+ {h:'Q2 · Rigid rotation',q:'Which quantity is the same for every point on a spinning rigid disk?',o:[['Angular velocity',1,'All points turn through the same angle in the same time.'],['Linear speed',0,'v = rω depends on r.'],['Centripetal acceleration',0,'ω²r depends on r.'],['Distance travelled',0,'s = rθ depends on r.']]},
+ {h:'Q3 · Angular acceleration',q:'A wheel speeds up from rest to 12 rad/s in 4.0 s. What is its angular acceleration?',a:3,u:'rad/s²',x:'α = 12/4.0 = 3.0 rad/s².'},
+ {h:'Q4 · v = rω',q:'A point 0.50 m from the axis of a wheel spinning at 8.0 rad/s moves at what speed?',a:4,u:'m/s',x:'v = rω = 0.50 × 8.0 = 4.0 m/s.'},
+ {h:'Q5 · Door',q:'Where should you push a door (perpendicular to it) to open it with the least force?',o:[['As far from the hinges as possible',1,'Largest r gives the required torque with the smallest F.'],['Close to the hinges',0,'Small lever arm: you need a large force.'],['In the middle',0,'Farther out is better.'],['It does not matter',0,'Torque depends on r.']]},
+ {h:'Q6 · Torque',q:'A 20 N force acts perpendicular to a lever at 0.40 m from the pivot. What is the torque?',a:8,u:'N·m',x:'τ = rF = 0.40 × 20 = 8.0 N·m.'},
+ {h:'Q7 · Torque at an angle',q:'A 50 N force acts 0.20 m from the pivot at 30° to the lever. What is the torque?',a:5,u:'N·m',x:'τ = rF sin θ = 0.20 × 50 × 0.50 = 5.0 N·m.'},
+ {h:'Q8 · Rotational inertia',q:'Two 2.0 kg masses sit 0.50 m from an axis, on a light rod. What is the rotational inertia?',a:1,u:'kg·m²',x:'I = 2 × 2.0 × 0.50² = 1.0 kg·m².'},
+ {h:'Q9 · Hoop vs disk',q:'A hoop and a solid disk have the same mass and radius. Which has the larger rotational inertia about its centre?',o:[['The hoop',1,'All its mass is at the rim, at the maximum r: I = MR² vs ½MR².'],['The disk',0,'The disk has mass close to the axis too, which lowers I.'],['They are equal',0,'Same mass, different distribution.'],['It depends on how fast they spin',0,'I depends only on mass and its distribution.']]},
+ {h:'Q10 · Seesaw',q:'A 25 kg child sits 2.0 m from the pivot. What mass, sitting 1.25 m from the pivot on the other side, balances her?',a:40,u:'kg',x:'25 × 2.0 = m × 1.25 → m = 40 kg.'},
+ {h:'Q11 · τ = Iα',q:'A net torque of 6.0 N·m acts on a wheel with I = 0.50 kg·m². What is its angular acceleration?',a:12,u:'rad/s²',x:'α = τ/I = 6.0/0.50 = 12 rad/s².'},
+ {h:'Q12 · Equilibrium',q:'Two equal and opposite forces act at opposite ends of a free bar, perpendicular to it. The bar:',o:[['Starts rotating, but its centre of mass does not accelerate',1,'ΣF = 0 (translational equilibrium) but Στ ≠ 0 (a couple).'],['Stays completely still',0,'The torques add; they do not cancel.'],['Accelerates in a straight line',0,'The forces cancel, so the centre of mass does not accelerate.'],['Rotates and moves away',0,'Net force is zero.']]}
+];
+let pScore=0;$('#pList').innerHTML=PR.map((_,i)=>`<div class="qbox" id="pq${i}"></div>`).join('');
+PR.forEach((q,i)=>ask($('#pq'+i),q,'retry',ok=>{if(ok){pScore++;$('#pScore').textContent=pScore+' / 12'}}));
+
+/* ---------- challenges ---------- */
+const c1d=[[.10,.47],[.20,.92],[.30,1.29],[.40,1.68],[.50,1.98]];let c1lin=false;const c1fit=fitLine(c1d.map(([m,a])=>[1/m,1/a]),false);
+function c1(){if(c1lin){const pts=c1d.map(([m,a])=>[1/m,1/a]);plotPts($('#c1Svg'),{series:[{pts,col:C.coral,dots:true}],fit:c1fit,xmin:0,xmax:11,ymin:0,ymax:2.4,xlab:'1/m (1/kg)',ylab:'1/a (s²/m)'});
+  $('#c1Note').innerHTML=`Straight line: slope ≈ <b>${f(c1fit.m,3)}</b> s²·kg/m, intercept ≈ <b>${f(c1fit.b,3)}</b> s²/m (1/g would be 0.100 ✓).`}
+  else{plotPts($('#c1Svg'),{series:[{pts:c1d,col:C.coral,dots:true}],xmin:0,xmax:.6,ymin:0,ymax:2.4,xlab:'m (kg)',ylab:'a (m/s²)'});$('#c1Note').innerHTML='a vs m curves and levels off toward g. Try the linearised graph.'}}
+$('#c1a').addEventListener('click',()=>{c1lin=false;$('#c1a').classList.add('on');$('#c1b').classList.remove('on');c1()});$('#c1b').addEventListener('click',()=>{c1lin=true;$('#c1b').classList.add('on');$('#c1a').classList.remove('on');c1()});
+ask($('#c1q'),{h:'Your result',q:'Use the slope of 1/a vs 1/m to find the pulley\'s rotational inertia I. Give your answer in units of 10⁻³ kg·m².',a:Math.round(c1fit.m*G*0.0025*1e4)/10,tol:.08,d:1,u:'× 10⁻³ kg·m²',hint:'slope = I/(gR²), so I = slope × g × R², with R = 0.050 m.',x:`I = slope × g × R² ≈ ${f(c1fit.m,3)} × 10 × 0.0025 ≈ ${f(c1fit.m*G*0.0025*1000,1)} × 10⁻³ kg·m². A solid-disk pulley of radius 0.050 m with this I would have a mass of about 4 kg (I = ½MR²).`},'retry');
+ask($('#c3q'),{h:'Predict and justify',q:'A hoop and a solid disk have the same mass and radius. Each can spin freely about its centre. A string is wrapped around each and pulled with the same constant force. Compare their angular accelerations.',o:[['The disk\'s α is twice the hoop\'s',1,'Same force at the same radius → same torque τ = FR. α = τ/I; I<sub>hoop</sub> = MR² is twice I<sub>disk</sub> = ½MR², so the disk\'s α is twice as big.'],['They are equal: same mass, same force',0,'Same torque, but different rotational inertia.'],['The hoop\'s α is twice the disk\'s',0,'The hoop has more mass far from the axis, so it is harder to spin.'],['The hoop\'s α is four times the disk\'s',0,'Check I for each: MR² vs ½MR².']],x:'<b>Extension (functional dependence):</b> if the disk\'s radius doubled at the same mass and the force still acted at the rim, τ doubles (×2) and I quadruples (×4), so α halves.'},'retry');
+
+/* ---------- mastery ---------- */
+const CATS={kin:['Angular kinematics','#s2'],link:['Linear ↔ angular','#s3'],tq:['Torque','#s4'],inr:['Rotational inertia','#s5'],eq:['Rotational equilibrium','#s6'],st:['Static equilibrium','#s7'],dyn:['τ = Iα','#s8']};
+const MQ=[
+ {c:'kin',q:'A wheel spinning at 20 rad/s slows uniformly to rest in 5.0 s. Through what angle does it turn while stopping?',a:50,u:'rad',x:'θ = ½(ω₀ + ω)t = ½(20 + 0)(5.0) = 50 rad (about 8 turns).'},
+ {c:'link',q:'On a turntable, bug B sits twice as far from the centre as bug A. Compared with A, B has:',o:[['The same ω and twice the speed',1,'Rigid rotation: same ω; v = rω.'],['Twice the ω and twice the speed',0,'ω is the same for all points.'],['The same speed and half the ω',0,'Speeds differ.'],['Four times the speed',0,'v is proportional to r, not r².']]},
+ {c:'link',q:'A rope unwinds from a spool of radius 0.050 m turning at 40 rad/s. How fast does the rope move?',a:2,u:'m/s',x:'v = Rω = 0.050 × 40 = 2.0 m/s.'},
+ {c:'tq',q:'Which force produces the largest torque about the pivot?',o:[['10 N at 1.0 m, perpendicular',1,'10 × 1.0 × 1 = 10 N·m.'],['10 N at 0.50 m, perpendicular',0,'5 N·m.'],['20 N at 0.50 m, at 30° to the rod',0,'20 × 0.50 × 0.50 = 5 N·m.'],['50 N at 1.0 m, along the rod',0,'sin 0° = 0: zero torque.']]},
+ {c:'tq',q:'A 30 N force acts perpendicular to a lever 0.40 m from the pivot. What is the torque?',a:12,u:'N·m',x:'τ = 0.40 × 30 = 12 N·m.'},
+ {c:'inr',q:'A figure skater pulls her arms in (her mass stays the same). Her rotational inertia about her spin axis:',o:[['Decreases',1,'Mass moves closer to the axis: smaller Σmr².'],['Increases',0,'Closer mass means smaller r².'],['Stays the same: her mass is unchanged',0,'I depends on mass distribution.'],['Becomes zero',0,'Her mass still has some distance from the axis.']]},
+ {c:'inr',q:'A uniform rod (3.0 kg, 2.0 m) has I<sub>cm</sub> = 1.0 kg·m² about its centre. What is its rotational inertia about one end?',a:4,u:'kg·m²',x:'Parallel axis: I = I<sub>cm</sub> + Md² = 1.0 + 3.0(1.0)² = 4.0 kg·m² (= ⅓ML² ✓).'},
+ {c:'eq',q:'A wheel has zero net torque on it. Which must be true?',o:[['Its angular velocity is constant (it may still be spinning)',1,'Rotational first law: Στ = 0 → ω constant.'],['It is not rotating',0,'It could spin at a steady rate.'],['No forces act on it',0,'Forces can act with torques that cancel.'],['Its angular velocity is decreasing',0,'That needs a net torque opposite to ω.']]},
+ {c:'st',q:'A uniform meter stick is balanced at its 50 cm mark. A 0.50 kg mass hangs at the 20 cm mark. How far from the pivot (in cm) must a 0.30 kg mass hang on the other side?',a:50,u:'cm',x:'0.50 × 30 = 0.30 × d → d = 50 cm, i.e. at the 100 cm mark.'},
+ {c:'st',q:'A uniform 10 kg plank, 2.0 m long, rests on supports at both ends. A 30 kg box sits 0.50 m from the left end. What force does the right support exert?',a:125,u:'N',x:'Torques about the left end: F<sub>R</sub>(2.0) = 100(1.0) + 300(0.50) = 250 → F<sub>R</sub> = 125 N. (F<sub>L</sub> = 400 − 125 = 275 N.)'},
+ {c:'dyn',q:'A disk with I = 0.20 kg·m² experiences a net torque of 1.0 N·m. What is its angular acceleration?',a:5,u:'rad/s²',x:'α = τ/I = 1.0/0.20 = 5.0 rad/s².'},
+ {c:'dyn',q:'Adding mass to a pulley (keeping the same hanging blocks) makes the system\'s acceleration:',o:[['Smaller, because more torque is needed to spin the pulley up',1,'a = m₂g/(m₁ + m₂ + I/R²): the pulley adds effective inertia.'],['Larger, because the pulley is heavier',0,'The pulley\'s weight acts at the axle and gives no torque.'],['Unchanged: only the blocks matter',0,'Only true for a massless pulley.'],['Zero',0,'It still accelerates, just less.']]}
+];
+let mRes=[];
+function mastery(){mRes=new Array(MQ.length).fill(null);$('#mReport').hidden=true;$('#mList').innerHTML=MQ.map((q,i)=>`<div class="qbox" id="mq${i}"></div>`).join('');
+  MQ.forEach((q,i)=>ask($('#mq'+i),Object.assign({h:`Question ${i+1} of ${MQ.length} · ${CATS[q.c][0]}`},q),'once',ok=>{mRes[i]=ok;if(mRes.every(r=>r!==null))report()}))}
+function report(){const tot=mRes.filter(Boolean).length,pct=tot/MQ.length,per={};MQ.forEach((q,i)=>{per[q.c]=per[q.c]||[0,0];per[q.c][1]++;if(mRes[i])per[q.c][0]++});
+  const weak=Object.keys(per).filter(k=>per[k][0]/per[k][1]<0.5),soft=Object.keys(per).filter(k=>per[k][0]<per[k][1]&&!weak.includes(k));
+  $('#mScore').textContent=`${tot} / ${MQ.length}`;$('#mVerdict').innerHTML=pct>=0.8&&weak.length<=1?'<span class="ok">Ready for Unit 6.</span>':pct>=0.6?'<span class="vx">Almost ready: review the areas below first.</span>':'<span class="bad">Spend more time on Unit 5 before moving on.</span>';
+  $('#mCats').innerHTML=Object.keys(per).map(k=>{const [a,b]=per[k],p=a/b;return `<div class="cat"><span>${CATS[k][0]}</span><div class="bar"><i style="width:${p*100}%;background:${p<.5?C.coral:p<1?C.sky:C.teal}"></i></div><span class="num">${a}/${b}</span></div>`}).join('');
+  const rv=[...weak,...soft];$('#mRevisit').innerHTML=rv.length?`<h4>Revisit before moving on</h4><ul class="clean">${rv.map(k=>`<li><a href="${CATS[k][1]}">${CATS[k][0]}</a>${weak.includes(k)?' (priority)':''}</li>`).join('')}</ul>`:'<p class="small">Every area correct. Before Unit 6, solve the hanging-sign problem again with the cable at 45° and explain each torque out loud.</p>';
+  $('#mReport').hidden=false;store.set('k5mastery',{tot,n:MQ.length})}
+$('#mRetake').addEventListener('click',()=>{mastery();$('#mastery').scrollIntoView()});
+['r1','r2','r3'].forEach(id=>{const t=$('#'+id);t.value=store.get('k5'+id,'');t.addEventListener('input',()=>store.set('k5'+id,t.value))});
+
+/* ---------- nav, init ---------- */
+const secs=$$('#nav a').map(a=>$(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const id=e.target.id;$$('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on)a.parentElement.scrollLeft=a.offsetLeft-60})}})},{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>s&&io.observe(s));
+window.addEventListener('scroll',()=>{const h=document.documentElement;$('#prog').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+function redrawAll(){aDraw();wDraw();mgDraw();dDraw();rDraw();paDraw();ssDraw();cpDraw();pkDraw();mpDraw();c1()}
+const ro=new ResizeObserver(()=>redrawAll());['#aSvg','#wSvg','#mgSvg','#dSvg','#rSvg','#ssSvg','#pkSvg','#mpSvg','#c1Svg'].forEach(s=>ro.observe($(s)));
+const pp=store.get('k5poll',null);if(pp){const b=$(`#hookPoll [data-p="${pp}"]`);if(b)b.classList.add('on')}
+requestAnimationFrame(mgFrame);requestAnimationFrame(ssFrame);mastery();refresh();
+}
+</script>
+</body>
+</html>
